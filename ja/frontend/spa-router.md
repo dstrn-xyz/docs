@@ -33,6 +33,7 @@
   - [アクティブナビゲーション](#アクティブナビゲーション)
   - [csrfトークン管理](#csrfトークン管理)
   - [domモーフィング](#domモーフィング)
+  - [ライフサイクルイベント](#ライフサイクルイベント)
   - [スコープライフサイクル](#スコープライフサイクル)
   - [スクロールの挙動](#スクロールの挙動)
   - [デバッグモード](#デバッグモード)
@@ -57,10 +58,10 @@ dframeworkにはdSPAと呼ばれる完全に統合されたクライアント側
 
 ## デフォルトの差し替えターゲット
 
-デフォルトでは、ルーターは`dSPA.targets`および`window.dSPA_DEFAULT_TARGETS`を動的に確認し、候補セレクター`['#spa-container', 'main', 'body']`にフォールバックします。ルーターは現在のページと取得したページの両方に存在する最初のセレクターを解決します。`dSPA.targets`または`window.dSPA_DEFAULT_TARGETS`を設定することでこれをグローバルに上書きできます。
+デフォルトでは、ルーターは`dSPA.targets`を動的に確認し、候補セレクター`['#spa-container', 'main', 'body']`にフォールバックします。ルーターは現在のページと取得したページの両方に存在する最初のセレクターを解決します。`dSPA.targets`を設定することでこれをグローバルに上書きできます。
 
 ```html
-<script defer>
+<script>
   dSPA.targets = ['main'];
 </script>
 ```
@@ -193,7 +194,7 @@ dSPA.navigate('/home', {
 レイアウト内の`dSPA.transitions`にオブジェクトを代入することでグローバルトランジションフックを設定します。これらのフックはすべてのSPAナビゲーションで発火します。
 
 ```html
-<script defer>
+<script>
   const drawer = select('d-drawer');
 
   dSPA.transitions = {
@@ -528,6 +529,18 @@ bodyの差し替えをまたいで保持する必要がある要素やスクリ�
 モーフィングアルゴリズムは要素属性の更新、テキストノードの変更、IDによる子の並べ替え、input/select/textarea値の同期を処理します。
 
 `customElements.define`で登録されたカスタム要素はモーフィング後に適切にアップグレードされます。カスタム要素が検出された場合、古い要素は新しい要素に完全に置き換えられ`customElements.upgrade()`を介してアップグレードされます。
+
+<a name="ライフサイクルイベント"></a>
+
+## ライフサイクルイベント
+
+ナビゲーションとコンテンツの差し替えが正常に完了するたびに、ルーターは遷移先URLを含む`dspa:navigated`カスタムイベントを`window`にディスパッチします。
+
+```javascript
+window.addEventListener('dspa:navigated', (e) => {
+  console.log('navigated to:', e.detail.url);
+});
+```
 
 <a name="スコープライフサイクル"></a>
 

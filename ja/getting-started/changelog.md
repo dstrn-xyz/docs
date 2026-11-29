@@ -66,6 +66,8 @@ v0.21.0はdframeworkの統合プロダクションリリースであり、完全
 ### フロントエンドパイプラインとdspaルーター
 
 - pushState履歴管理を伴い`<d-link>`ナビゲーションと`<d-form>`送信をインターセプトする軽量クライアントサイドSPAルーター
+- `dSPA.targets`による動的差し替えターゲット解決
+- `dspa:navigated`ウィンドウイベントによるナビゲーション完了後のライフサイクル通知
 - `d-wire`による宣言的DOMイベントバインディングと`d-live`によるリアルタイム更新バインディング
 - 組み込みカスタムUI要素（`d-hold-button`、`d-modal`、`d-drawer`、`d-dropdown`、`d-combobox`、`d-file-input`、`d-color-picker`、`d-toggle`、`d-slider`、`d-skeleton`、`d-context-menu`）
 - 3段階のエレベーション（`bg-container-d`、`bg-container`、`bg-container-l`）、コントラスト階層、レスポンシブブレークポイントプレフィックスを備えたユーティリティクラススタイリングシステム（`dstrn.css`）
@@ -93,7 +95,7 @@ v0.21.0はdframeworkの統合プロダクションリリースであり、完全
 
 ### ネイティブブリッジとプラットフォームランタイム
 
-- Webとネイティブシェルの両方で統一された`App.native`クライアントAPIを公開するクロスプラットフォームネイティブブリッジ
+- Webとネイティブシェルの両方で統一された`dNative`クライアントAPIを公開するクロスプラットフォームネイティブブリッジ
 - 純粋な境界ウィンドウ処理、WebKitビュー、ネイティブブリッジディスパッチを使用してSwiftで構築されたiOSランタイムシェル
 - セキュアなWebView構成とブリッジインターフェースを使用してKotlinで構築されたAndroidランタイムシェル
 - Tauriと分離されたWebViewセキュリティプロファイルを使用してRustで構築されたデスクトップランタイムシェル

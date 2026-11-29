@@ -244,7 +244,7 @@ common causes:
 - cors issues blocking network requests
 - timing issues where dom elements are accessed before ready
 
-the native bridge is available at `App.native` (or `window.App.native`) on all platforms. if your code depends on native features, verify the bridge exists before calling methods.
+the native bridge is available at `dNative` (or `window.dNative`) on all platforms. if your code depends on native features, verify the bridge exists before calling methods.
 
 <a name="log-output"></a>
 

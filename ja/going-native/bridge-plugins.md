@@ -2,7 +2,7 @@
 
 - [ネイティブブリッジとプラグイン](#ネイティブブリッジとプラグイン)
   - [はじめに](#はじめに)
-  - [App.nativeファサード](#App.nativeファサード)
+  - [dNativeファサード](#dNativeファサード)
     - [メソッド呼び出しの解決方法](#メソッド呼び出しの解決方法)
     - [Promiseとエラー](#Promiseとエラー)
     - [自動登録されるコアプラグイン](#自動登録されるコアプラグイン)
@@ -28,30 +28,30 @@
 
 ## はじめに
 
-ネイティブブリッジを使用するとウェブスタックから離れることなくios、android、desktop上のデバイスapiにjavascriptコードからアクセスできます。すべてが単一のオブジェクト`App.native`を通じて公開されすべてのプラットフォームで同じように動作します。
+ネイティブブリッジを使用するとウェブスタックから離れることなくios、android、desktop上のデバイスapiにjavascriptコードからアクセスできます。すべてが単一のオブジェクト`dNative`を通じて公開されすべてのプラットフォームで同じように動作します。
 
 各機能は「プラグイン」です。フレームワークには6つのコアプラグインが同梱されており必要に応じて独自のプラグインを自由に追加できます。すべてのプラグインは同じ4ファイル規約（言語ごとに1ファイル）に従うためjavascriptで一度記述したメソッドにはswift、kotlin、rustの対応する実装が存在し必要に応じて実装またはスキップできます。
 
-このドキュメントではその両面を扱います。アプリケーションコードから呼び出す公開`App.native.*`インターフェースと機能をプラットフォーム上でネイティブに実行したい場合に使用する4ファイルの構成です。
+このドキュメントではその両面を扱います。アプリケーションコードから呼び出す公開`dNative.*`インターフェースと機能をプラットフォーム上でネイティブに実行したい場合に使用する4ファイルの構成です。
 
-<a name="App.nativeファサード"></a>
+<a name="dNativeファサード"></a>
 
-## App.nativeファサード
+## dNativeファサード
 
-`App.native`はブラウザとネイティブwebviewの両方でグローバルスコープに自動的に添付されるオブジェクトです。各プラグインはこのオブジェクトのプロパティであり各プロパティはプラグインのメソッドを直接公開します。
+`dNative`はブラウザとネイティブwebviewの両方でグローバルスコープに自動的に添付されるオブジェクトです。各プラグインはこのオブジェクトのプロパティであり各プロパティはプラグインのメソッドを直接公開します。
 
 ```javascript
 // every call is a promise
-const pub = await App.native.crypto.generate();
-await App.native.storage.set('theme', 'dark');
-const id = await App.native.notifications.show('pairing complete', 'tap to open', 'pairing-1');
+const pub = await dNative.crypto.generate();
+await dNative.storage.set('theme', 'dark');
+const id = await dNative.notifications.show('pairing complete', 'tap to open', 'pairing-1');
 ```
 
 <a name="メソッド呼び出しの解決方法"></a>
 
 ### メソッド呼び出しの解決方法
 
-`App.native.<plugin>.<method>(args)`を呼び出すとブリッジはネイティブランタイムが起動時に登録したプラグインごとのメソッドマップを確認します:
+`dNative.<plugin>.<method>(args)`を呼び出すとブリッジはネイティブランタイムが起動時に登録したプラグインごとのメソッドマップを確認します:
 
 - メソッドがネイティブメソッドとして登録されている場合呼び出しはネイティブレイヤー（iosではswift、androidではkotlin、desktopではtauriコマンド）に転送されネイティブの結果がpromiseとして返されます。
 - メソッドがネイティブとして登録されていない場合呼び出しはjavascriptリファレンス実装を直接実行します。これはそのプラットフォームにネイティブファイルが存在しないプラグイン（例: desktop audio、desktop notifications、desktop crypto、desktop device）の場合やネイティブレイヤーが応答しない場合のフォールバックとして発生します。
@@ -62,12 +62,12 @@ const id = await App.native.notifications.show('pairing complete', 'tap to open'
 
 ### Promiseとエラー
 
-`App.native.*`のすべてのメソッドはpromiseを返します。リジェクト時には明確なエラーメッセージが含まれます。真偽値を返すメソッド（ストレージ書き込みの成功など）は例外をスローせず失敗時に`false`を返します。処理を継続できないメソッド（apiが利用できない場合のnotificationsなど）はエラーをスローします。
+`dNative.*`のすべてのメソッドはpromiseを返します。リジェクト時には明確なエラーメッセージが含まれます。真偽値を返すメソッド（ストレージ書き込みの成功など）は例外をスローせず失敗時に`false`を返します。処理を継続できないメソッド（apiが利用できない場合のnotificationsなど）はエラーをスローします。
 
 最もシンプルな呼び出しには`async`関数内で単一の`await`を使用します:
 
 ```javascript
-const granted = await App.native.notifications.requestPermission();
+const granted = await dNative.notifications.requestPermission();
 if (granted !== 'granted') {
   notify('enable notifications to receive pairing events', 'warning');
   return;
@@ -93,47 +93,47 @@ if (granted !== 'granted') {
 
 authプラグインはすべてのデバイスに安定したセッションidと独自データを永続化するための小さなキーバリューストアを提供します。web実装では`localStorage`を使用しios実装では`UserDefaults`、android実装では専用の`SharedPreferences`ファイルを使用します。すべてのプラットフォームにおいてセッションキーは`dstrn.session.id`配下に名前空間が設定されキーバリューストアは`dstrn.db.<key>`配下に名前空間が設定されるため独自キーがセッションと衝突することはありません。
 
-#### `App.native.auth.setSession(id)`
+#### `dNative.auth.setSession(id)`
 
 `id`を現在のデバイスセッションとして保存します。文字列に型変換されます。成功時は`true`を返し基礎となるストレージが例外をスローした場合（localStorageへの書き込みがブロックされるプライベートブラウジングモードなど）は`false`を返します。
 
 ```javascript
-await App.native.auth.setSession(loginResponse.token);
+await dNative.auth.setSession(loginResponse.token);
 ```
 
-#### `App.native.auth.getSession()`
+#### `dNative.auth.getSession()`
 
 保存されているセッションidを文字列として返します。保存されていない場合や読み取りで例外が発生した場合は`null`を返します。
 
 ```javascript
-const id = await App.native.auth.getSession();
+const id = await dNative.auth.getSession();
 if (!id) redirect('/login');
 ```
 
-#### `App.native.auth.clearSession()`
+#### `dNative.auth.clearSession()`
 
 保存されているセッションを削除します。成功時は`true`、ストレージエラー時は`false`を返します。
 
 ```javascript
-await App.native.auth.clearSession();
+await dNative.auth.clearSession();
 redirect('/');
 ```
 
-#### `App.native.auth.db_get(key)`
+#### `dNative.auth.db_get(key)`
 
 以前に`dstrn.db.<key>`配下に保存された値を読み取ります。呼び出し元が保存した生の文字列を返します。キーが設定されていない場合は`null`を返します。
 
 ```javascript
-const lastDeviceId = await App.native.auth.db_get('last_device_id');
+const lastDeviceId = await dNative.auth.db_get('last_device_id');
 ```
 
-#### `App.native.auth.db_set(key, value)`
+#### `dNative.auth.db_set(key, value)`
 
 `dstrn.db.<key>`配下に`value`を保存します。`value`はそのまま保存されるためjson文字列は展開されたり再エンコードされたりすることなく保持されます。成功時は`true`、ストレージエラー時は`false`を返します。
 
 ```javascript
-await App.native.auth.db_set('last_device_id', deviceId);
-await App.native.auth.db_set('user_blob', JSON.stringify(user));
+await dNative.auth.db_set('last_device_id', deviceId);
+await dNative.auth.db_set('user_blob', JSON.stringify(user));
 ```
 
 #### authプラグインに関する注意点
@@ -148,29 +148,29 @@ await App.native.auth.db_set('user_blob', JSON.stringify(user));
 
 deviceプラグインは現在のデバイスのプラットフォームとモデルをレポートします。iosではデバイスの`UIDevice.current.name`とモデル識別子を返しandroidでは`Build.MANUFACTURER + Build.MODEL`を返しdesktopではホスト名を返します。webでは3つのメソッドがそれぞれ`navigator.userAgent`、`navigator.platform`、および文字列`'web'`を返します。
 
-#### `App.native.device.name()`
+#### `dNative.device.name()`
 
 人間が読めるデバイス名を返します。iosでは`設定 > 一般 > 情報 > 名前`で設定された名前（例: "jane's iphone"）になります。androidでは製造元とモデルを結合した文字列（例: "google pixel 8"）になります。desktopではホスト名になります。webではユーザーエージェント文字列になります。常に文字列を返しプラットフォームにアクセスできない場合は`'unknown'`にフォールバックします。
 
 ```javascript
-const name = await App.native.device.name();
+const name = await dNative.device.name();
 els.deviceBadge.textContent = name;
 ```
 
-#### `App.native.device.model()`
+#### `dNative.device.model()`
 
 製造元を含まないモデル識別子を返します。iosでは`'iPhone'`または`'iPad'`、androidではモデル名、desktopではホスト名になります。webでは`navigator.platform`になります。常に文字列を返しフォールバック時は`'unknown'`を返します。
 
 ```javascript
-const model = await App.native.device.model();
+const model = await dNative.device.model();
 ```
 
-#### `App.native.device.platform()`
+#### `dNative.device.platform()`
 
 `'ios'`、`'android'`、`'desktop'`、`'web'`のいずれかを返します。これはランタイムごとに処理を分岐する最もシンプルな方法です。
 
 ```javascript
-const platform = await App.native.device.platform();
+const platform = await dNative.device.platform();
 if (platform === 'ios' || platform === 'android') {
   // enable native only features
 }
@@ -184,33 +184,33 @@ if (platform === 'ios' || platform === 'android') {
 
 storageプラグインとauth dbストアは独立した名前空間です。保存する対象の意味に合わせて使い分けてください。
 
-#### `App.native.storage.set(key, value)`
+#### `dNative.storage.set(key, value)`
 
 `key`配下に`value`を保存します。成功時は`true`、失敗時は`false`を返します。非文字列の値は`String(value)`によって変換されるため読み取り時に適切に扱う限り数値、真偽値、json文字列のいずれも動作します。
 
 ```javascript
-await App.native.storage.set('theme', 'dark');
-await App.native.storage.set('fontSize', 16);
-await App.native.storage.set('lastSeen', String(Date.now()));
+await dNative.storage.set('theme', 'dark');
+await dNative.storage.set('fontSize', 16);
+await dNative.storage.set('lastSeen', String(Date.now()));
 ```
 
-#### `App.native.storage.get(key)`
+#### `dNative.storage.get(key)`
 
 保存されている文字列を返します。キーが設定されていない場合は`null`を返します。存在しないキーと空文字列を区別するには明示的に`null`をチェックしてください。
 
 ```javascript
-const theme = await App.native.storage.get('theme');
+const theme = await dNative.storage.get('theme');
 if (theme === null) {
   // first run
 }
 ```
 
-#### `App.native.storage.remove(key)`
+#### `dNative.storage.remove(key)`
 
 保存された値を削除します。値が削除された場合は`true`を返しそれ以外の場合は`false`を返します（キーが既に存在しない場合を含む）。
 
 ```javascript
-await App.native.storage.remove('theme');
+await dNative.storage.remove('theme');
 ```
 
 #### storageプラグインに関する注意点
@@ -227,61 +227,61 @@ cryptoプラグインはすべてのデバイスに安定したecdsa p 256 sha 2
 
 キーペアはすべてのプラットフォームで安定したエイリアスに永続化されます（iosキーチェーンの`com.dstrn.crypto.main_key`、androidキーストアの`dstrn_crypto_main_key`、webのindexeddbの同一エイリアス）。`generate()`の呼び出しはべき等です（初回の呼び出しでキーペアを作成して永続化しそれ以降の呼び出しでは同じ公開キーを返します）。秘密キーが安全なストアから外部に出ることはありません。
 
-#### `App.native.crypto.generate()`
+#### `dNative.crypto.generate()`
 
 デバイスの公開キーをbase64エンコードされた生の非圧縮ポイント（`0x04`で始まる65バイト）およびアルゴリズム文字列`'ECDSA-P256-SHA256'`として返します。べき等であり同一デバイス上で`generate()`を繰り返し呼び出しても常に同じ公開キーが返されます。
 
 ```javascript
-const { publicKey, algorithm } = await App.native.crypto.generate();
+const { publicKey, algorithm } = await dNative.crypto.generate();
 console.log(algorithm); // 'ECDSA-P256-SHA256'
 ```
 
 返されるオブジェクトは`{ publicKey: string, algorithm: string }`です。
 
-#### `App.native.crypto.sign(data)`
+#### `dNative.crypto.sign(data)`
 
 デバイスの秘密キーを使用して`data`（base64文字列）に署名します。`{ signature: string, algorithm: string }`を返します。ここで`signature`はbase64エンコードされたder asn.1署名です。キーペアが利用できない場合（正常に`generate()`を実行した後は発生しません）や`data`が有効なbase64文字列でない場合はエラーでリジェクトされます。
 
 ```javascript
 const payload = btoa(JSON.stringify({ op: 'pair', device: deviceName }));
-const { signature } = await App.native.crypto.sign(payload);
+const { signature } = await dNative.crypto.sign(payload);
 ```
 
 同じペイロードと同じpublicKeyはどのプラットフォームでも検証可能です。
 
-#### `App.native.crypto.verify(data, signature, publicKey)`
+#### `dNative.crypto.verify(data, signature, publicKey)`
 
 `signature`が`publicKey`における`data`の有効な署名であることを検証します。3つの引数はすべてbase64文字列です。成功時は`true`、失敗時（不正な形式のbase64、不正な形式の署名、改ざんされた署名など）は`false`を返します。
 
 ```javascript
-const ok = await App.native.crypto.verify(payload, signature, senderPublicKey);
+const ok = await dNative.crypto.verify(payload, signature, senderPublicKey);
 if (!ok) throw new Error('signature mismatch');
 ```
 
-#### `App.native.crypto.digest(data, algo?)`
+#### `dNative.crypto.digest(data, algo?)`
 
 要求されたアルゴリズムで`data`（base64文字列）をハッシュ化します。`algo`のデフォルトは`'SHA-256'`です。`'SHA-1'`および基礎となるプラットフォームがサポートする任意のアルゴリズムも受け付けます（webとiosは`'SHA-256'`と`'SHA-1'`を受け付け、androidはハイフン付きまたはハイフンなしの同等形式を受け付けます）。ハッシュをbase64文字列として返します。
 
 ```javascript
-const hash = await App.native.crypto.digest(btoa('abc'), 'SHA-256');
+const hash = await dNative.crypto.digest(btoa('abc'), 'SHA-256');
 // hash === 'ungWv48Bz+pBQUDeXa4iI7ADYaOWG3Yr0FSxiyEyvg7gq9B3/L1lqg=='
 ```
 
-#### `App.native.crypto.export()`
+#### `dNative.crypto.export()`
 
 署名を行わずにデバイスの現在のキーペアの`{ publicKey, algorithm }`を返します。公開アイデンティティのみをピアと共有する必要がある場合に便利です。`generate()`と同じように動作しますがより短い呼び出しで済みます。
 
 ```javascript
-const { publicKey } = await App.native.crypto.export();
+const { publicKey } = await dNative.crypto.export();
 ```
 
-#### `App.native.crypto.import(publicKey)`
+#### `dNative.crypto.import(publicKey)`
 
 外部の公開キーをローカルキーストアにインポートし以降の`verify`呼び出しで再インポートなしで使用できるようにします。成功時は`true`を返します。webではこれはキーの形状を検証して`true`に解決するだけのno opです。
 
 ```javascript
-await App.native.crypto.import(peerPublicKey);
-const ok = await App.native.crypto.verify(data, signature, peerPublicKey);
+await dNative.crypto.import(peerPublicKey);
+const ok = await dNative.crypto.verify(data, signature, peerPublicKey);
 ```
 
 #### cryptoプラグインに関する注意点
@@ -298,59 +298,59 @@ const ok = await App.native.crypto.verify(data, signature, peerPublicKey);
 
 iosではプラグインは`AVPlayer`を使用しバックグラウンド再生とネイティブの再生中コントロールをサポートします。androidでは同様の効果を得るために`MediaPlayer`と`MediaSessionCompat`を使用します。webおよびdesktopではプラグインは`HTMLAudioElement`と`MediaSession`にフォールバックします。これはアプリ内再生とロック画面コントロールには十分ですがアプリが中断されたときに再生を継続することはできません。
 
-#### `App.native.audio.load(url)`
+#### `dNative.audio.load(url)`
 
 現在のソースとして`url`を読み込みます。サポートされるurlは1つのみです。再度`load()`を呼び出すと前回のトラックが置き換えられます。成功時は`true`を返しurlが無効な場合やaudio要素が拒否された場合は`false`を返します。
 
 ```javascript
-await App.native.audio.load(episodeUrl);
-await App.native.audio.play();
+await dNative.audio.load(episodeUrl);
+await dNative.audio.play();
 ```
 
-#### `App.native.audio.play()`
+#### `dNative.audio.play()`
 
 現在ロードされているトラックの再生を開始します。`true`を返します。ブラウザが自動再生をブロックした場合（ユーザー操作がまだない場合）基礎となるpromiseのリジェクトは無視され`true`が返されます。`play()`を呼び出す前にユーザーイベントを監視してユーザー操作を確認することをお勧めします。
 
 ```javascript
 button.addEventListener('click', async () => {
-  await App.native.audio.play();
+  await dNative.audio.play();
 });
 ```
 
-#### `App.native.audio.pause()`
+#### `dNative.audio.pause()`
 
 再生位置をリセットせずに再生を一時停止します。`true`を返します。
 
-#### `App.native.audio.resume()`
+#### `dNative.audio.resume()`
 
 `play()`のエイリアスです。システムメディアコントロールからは再生/一時停止として公開されているが独自のコードでは一時停止/再開としてモデル化されている場合に便利です。
 
-#### `App.native.audio.seek(seconds)`
+#### `dNative.audio.seek(seconds)`
 
 再生ヘッドをトラックの先頭から`seconds`秒の位置に移動します。数値を受け入れフレーム精度のシークのために小数の値もサポートされます。トラックがロードされている場合は`true`を返し要素がまだ存在しない場合（先に`load`を呼び出す必要があります）は`false`を返します。
 
 ```javascript
-await App.native.audio.seek(120); // jump to two minutes in
+await dNative.audio.seek(120); // jump to two minutes in
 ```
 
-#### `App.native.audio.stop()`
+#### `dNative.audio.stop()`
 
 再生を一時停止しトラックの先頭に巻き戻します。`true`を返します。
 
-#### `App.native.audio.setRate(rate, preservePitch?)`
+#### `dNative.audio.setRate(rate, preservePitch?)`
 
 再生速度を設定します。`rate`は数値です（等倍の半分なら`0.5`、2倍速なら`2`など）。`preservePitch`のデフォルトは`false`です。`false`の場合ピッチは速度に連動し`true`の場合ピッチは一定に保たれ速度のみが変化します。`true`を返します。
 
 ```javascript
-await App.native.audio.setRate(1.5, true); // 1.5x speed, normal pitch
+await dNative.audio.setRate(1.5, true); // 1.5x speed, normal pitch
 ```
 
-#### `App.native.audio.setMetadata(title, artist, album, duration, artwork)`
+#### `dNative.audio.setMetadata(title, artist, album, duration, artwork)`
 
 システムメディアセッションにメタデータを公開しロック画面や通知領域に再生内容を表示できるようにします。`title`以外のすべての引数はオプションです。`duration`は秒単位で数値である必要があります。`artwork`はurl文字列です。成功時は`true`を返しプラットフォームがメディアセッションをサポートしていない場合は`false`を返します。
 
 ```javascript
-await App.native.audio.setMetadata(
+await dNative.audio.setMetadata(
   'episode 42: pairing flows',
   'dframework weekly',
   'season 2',
@@ -371,37 +371,37 @@ await App.native.audio.setMetadata(
 
 通知ごとに安定したidを持つローカル通知であり表示後に更新またはキャンセルできます。webおよびdesktopではプラグインは`window.Notification`を使用しiosでは`UNUserNotificationCenter`を使用しandroidではandroid 13以降でランタイム権限リクエストを伴う`NotificationManagerCompat`を使用します。
 
-#### `App.native.notifications.requestPermission()`
+#### `dNative.notifications.requestPermission()`
 
 現在の権限状態を文字列（`'granted'`、`'denied'`、または`'prompt'`）として返します。状態が`'prompt'`の場合呼び出し時にユーザーへのプロンプトも表示されます（それ自体が`'granted'`または`'denied'`に解決される可能性があります）。通知apiのないプラットフォームでは`'denied'`を返します。
 
 ```javascript
-const status = await App.native.notifications.requestPermission();
+const status = await dNative.notifications.requestPermission();
 if (status !== 'granted') {
   return notify('enable notifications in settings', 'warning');
 }
 ```
 
-#### `App.native.notifications.show(title, body?, id?)`
+#### `dNative.notifications.show(title, body?, id?)`
 
 表示タイトルとして`title`、表示本文として`body`を持つローカル通知を表示します。`id`はオプションです。指定した場合は後で`cancel(id)`を呼び出して通知を閉じることができます。指定しない場合プラグインは`'dstrn-0'`や`'dstrn-1'`のようなidを生成しますが後からその特定の通知を確実にキャンセルすることはできません。
 
 実際に使用された通知id（指定した`id`または生成されたid）を返します。apiが利用できない場合や権限が拒否されている場合はエラーをスローします。
 
 ```javascript
-const id = await App.native.notifications.show(
+const id = await dNative.notifications.show(
   'pairing complete',
   'tap to open the dashboard',
   'pairing-success-1'
 );
 ```
 
-#### `App.native.notifications.cancel(id)`
+#### `dNative.notifications.cancel(id)`
 
 指定された`id`の通知を閉じます。通知が見つかり閉じられた場合は`true`を返しそのidの通知が認識されない場合は`false`を返します。
 
 ```javascript
-await App.native.notifications.cancel('pairing-success-1');
+await dNative.notifications.cancel('pairing-success-1');
 ```
 
 #### notificationsプラグインに関する注意点
@@ -667,7 +667,7 @@ pub fn handle(method: &str, params: &Value) -> (bool, Value, Value) {
 
 ```javascript
 try {
-  const result = await App.native.barcode.scan();
+  const result = await dNative.barcode.scan();
   console.log(result.value, result.format);
 } catch (e) {
   notify('could not scan: ' + e.message, 'error');

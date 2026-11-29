@@ -33,6 +33,7 @@
   - [active navigation](#active-navigation)
   - [csrf token management](#csrf-token-management)
   - [dom morphing](#dom-morphing)
+  - [lifecycle events](#lifecycle-events)
   - [scope lifecycle](#scope-lifecycle)
   - [scroll behavior](#scroll-behavior)
   - [debug mode](#debug-mode)
@@ -57,10 +58,10 @@ back and forward browser navigation is fully handled. when the user presses the 
 
 ## default swap targets
 
-by default, the router dynamically checks `dSPA.targets` and `window.dSPA_DEFAULT_TARGETS`, falling back to candidate selectors `['#spa-container', 'main', 'body']`. the router resolves the first selector that exists in both the current page and the fetched page. you override this globally by setting `dSPA.targets` or `window.dSPA_DEFAULT_TARGETS`.
+by default, the router dynamically checks `dSPA.targets`, falling back to candidate selectors `['#spa-container', 'main', 'body']`. the router resolves the first selector that exists in both the current page and the fetched page. you override this globally by setting `dSPA.targets`.
 
 ```html
-<script defer>
+<script>
   dSPA.targets = ['main'];
 </script>
 ```
@@ -193,7 +194,7 @@ the router exposes lifecycle hooks that let you animate content transitions duri
 you set global transition hooks by assigning an object to `dSPA.transitions` in your layout. these hooks will fire on every spa navigation.
 
 ```html
-<script defer>
+<script>
   const drawer = select('d-drawer');
 
   dSPA.transitions = {
@@ -535,6 +536,18 @@ during a swap, the router does not blindly replace the old dom with the new dom.
 the morphing algorithm handles element attribute updates, text node changes, child reordering by id, and input/select/textarea value synchronization.
 
 custom elements that are registered with `customElements.define` are properly upgraded after morphing. if a custom element is encountered, the old element is fully replaced with the new one and upgraded via `customElements.upgrade()`.
+
+<a name="lifecycle-events"></a>
+
+## lifecycle events
+
+after each successful navigation and content swap, the router dispatches a `dspa:navigated` custom event on `window` carrying the destination url:
+
+```javascript
+window.addEventListener('dspa:navigated', (e) => {
+  console.log('navigated to:', e.detail.url);
+});
+```
 
 <a name="scope-lifecycle"></a>
 

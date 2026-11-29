@@ -2,7 +2,7 @@
 
 - [native bridge and plugins](#native-bridge-and-plugins)
   - [introduction](#introduction)
-  - [the App.native facade](#the-appnative-facade)
+  - [the dNative facade](#the-dnative-facade)
     - [how method calls resolve](#how-method-calls-resolve)
     - [promises and errors](#promises-and-errors)
     - [the auto registered core plugins](#the-auto-registered-core-plugins)
@@ -28,30 +28,30 @@
 
 ## introduction
 
-the native bridge gives your javascript code access to device apis on ios, android, and desktop without leaving the web stack. everything is exposed through a single object, `App.native`, that works the same way on every platform.
+the native bridge gives your javascript code access to device apis on ios, android, and desktop without leaving the web stack. everything is exposed through a single object, `dNative`, that works the same way on every platform.
 
 each capability is a *plugin*. the framework ships six core plugins and lets you add as many of your own as you need. every plugin follows the same four file convention (one file per language), so a method you write once in javascript has matching implementations for swift, kotlin, and rust that you can fill in or skip.
 
-this document covers both ends of that: the public `App.native.*` surface you call from your application code, and the four file layout you use when you want a capability to run natively on a platform.
+this document covers both ends of that: the public `dNative.*` surface you call from your application code, and the four file layout you use when you want a capability to run natively on a platform.
 
-<a name="the-appnative-facade"></a>
+<a name="the-dnative-facade"></a>
 
-## the App.native facade
+## the dNative facade
 
-`App.native` is an object automatically attached to the global scope in both the browser and the native webview. each plugin is a property on that object, and each property exposes the plugin's methods directly.
+`dNative` is an object automatically attached to the global scope in both the browser and the native webview. each plugin is a property on that object, and each property exposes the plugin's methods directly.
 
 ```javascript
 // every call is a promise
-const pub = await App.native.crypto.generate();
-await App.native.storage.set('theme', 'dark');
-const id = await App.native.notifications.show('pairing complete', 'tap to open', 'pairing-1');
+const pub = await dNative.crypto.generate();
+await dNative.storage.set('theme', 'dark');
+const id = await dNative.notifications.show('pairing complete', 'tap to open', 'pairing-1');
 ```
 
 <a name="how-method-calls-resolve"></a>
 
 ### how method calls resolve
 
-when you call `App.native.<plugin>.<method>(...)`, the bridge looks at the per plugin method map that the native runtime registered at boot:
+when you call `dNative.<plugin>.<method>(...)`, the bridge looks at the per plugin method map that the native runtime registered at boot:
 
 - if the method is registered as a native method, the call is forwarded to the native layer (swift on ios, kotlin on android, the tauri command on desktop) and you receive the native result back as a promise.
 - if the method is not registered as native, the call runs the javascript reference implementation directly. this happens for plugins that have no native file on that platform (desktop audio, desktop notifications, desktop crypto, desktop device, for example), and as a graceful fallback if the native layer fails to respond.
@@ -62,12 +62,12 @@ this decision is per method, not per plugin. you can register `audio.play` as na
 
 ### promises and errors
 
-every method on `App.native.*` returns a promise. rejections carry a clear error message; methods that return a boolean (a successful storage write, for example) return `false` on failure rather than throwing. methods that cannot continue at all (notifications when the api is unavailable) throw.
+every method on `dNative.*` returns a promise. rejections carry a clear error message; methods that return a boolean (a successful storage write, for example) return `false` on failure rather than throwing. methods that cannot continue at all (notifications when the api is unavailable) throw.
 
 use a single `await` in an `async` function for the simplest call:
 
 ```javascript
-const granted = await App.native.notifications.requestPermission();
+const granted = await dNative.notifications.requestPermission();
 if (granted !== 'granted') {
   notify('enable notifications to receive pairing events', 'warning');
   return;
@@ -93,47 +93,47 @@ the framework registers six core plugins automatically. each one is documented i
 
 the auth plugin gives every device a stable session id and a small key value store for persisting your own data. the web implementation uses `localStorage`; the ios implementation uses `UserDefaults`; the android implementation uses a dedicated `SharedPreferences` file. on every platform, the session key is namespaced under `dstrn.session.id` and the key value store is namespaced under `dstrn.db.<key>`, so your own keys cannot collide with the session.
 
-#### `App.native.auth.setSession(id)`
+#### `dNative.auth.setSession(id)`
 
 stores `id` as the current device session. coerces to a string. returns `true` on success, `false` if the underlying storage throws (for example, in private browsing mode where localStorage writes are blocked).
 
 ```javascript
-await App.native.auth.setSession(loginResponse.token);
+await dNative.auth.setSession(loginResponse.token);
 ```
 
-#### `App.native.auth.getSession()`
+#### `dNative.auth.getSession()`
 
 returns the stored session id as a string, or `null` if none was ever stored or if the read threw.
 
 ```javascript
-const id = await App.native.auth.getSession();
+const id = await dNative.auth.getSession();
 if (!id) redirect('/login');
 ```
 
-#### `App.native.auth.clearSession()`
+#### `dNative.auth.clearSession()`
 
 removes the stored session. returns `true` on success, `false` on a storage error.
 
 ```javascript
-await App.native.auth.clearSession();
+await dNative.auth.clearSession();
 redirect('/');
 ```
 
-#### `App.native.auth.db_get(key)`
+#### `dNative.auth.db_get(key)`
 
 reads the value previously stored under `dstrn.db.<key>`. returns the raw string the caller stored, or `null` if the key was never set.
 
 ```javascript
-const lastDeviceId = await App.native.auth.db_get('last_device_id');
+const lastDeviceId = await dNative.auth.db_get('last_device_id');
 ```
 
-#### `App.native.auth.db_set(key, value)`
+#### `dNative.auth.db_set(key, value)`
 
 stores `value` under `dstrn.db.<key>`. `value` is stored as is, so json strings survive a round trip without being unwrapped or re encoded. returns `true` on success, `false` on a storage error.
 
 ```javascript
-await App.native.auth.db_set('last_device_id', deviceId);
-await App.native.auth.db_set('user_blob', JSON.stringify(user));
+await dNative.auth.db_set('last_device_id', deviceId);
+await dNative.auth.db_set('user_blob', JSON.stringify(user));
 ```
 
 #### auth plugin notes
@@ -148,29 +148,29 @@ await App.native.auth.db_set('user_blob', JSON.stringify(user));
 
 the device plugin reports the platform and model of the current device. on ios it returns the device's `UIDevice.current.name` and model identifier; on android it returns `Build.MANUFACTURER + Build.MODEL`; on desktop it returns the hostname. on the web, the three methods return `navigator.userAgent`, `navigator.platform`, and the literal string `'web'`.
 
-#### `App.native.device.name()`
+#### `dNative.device.name()`
 
 returns a human readable device name. on ios, this is the name set in `Settings > General > About > Name` (for example, "jane's iphone"). on android, the manufacturer and model joined (for example, "google pixel 8"). on desktop, the hostname. on the web, the user agent string. always returns a string; falls back to `'unknown'` if the platform is unreachable.
 
 ```javascript
-const name = await App.native.device.name();
+const name = await dNative.device.name();
 els.deviceBadge.textContent = name;
 ```
 
-#### `App.native.device.model()`
+#### `dNative.device.model()`
 
 returns a model identifier without the manufacturer: `'iPhone'` or `'iPad'` on ios, the model name on android, the hostname on desktop. on the web, `navigator.platform`. always returns a string; falls back to `'unknown'`.
 
 ```javascript
-const model = await App.native.device.model();
+const model = await dNative.device.model();
 ```
 
-#### `App.native.device.platform()`
+#### `dNative.device.platform()`
 
 returns one of `'ios'`, `'android'`, `'desktop'`, or `'web'`. this is the simplest way to branch behavior by runtime.
 
 ```javascript
-const platform = await App.native.device.platform();
+const platform = await dNative.device.platform();
 if (platform === 'ios' || platform === 'android') {
   // enable native only features
 }
@@ -184,33 +184,33 @@ a small, generic key value store for user preferences and ui state. on the web i
 
 the storage plugin and the auth db store are independent namespaces; use whichever fits the semantics of what you're storing.
 
-#### `App.native.storage.set(key, value)`
+#### `dNative.storage.set(key, value)`
 
 stores `value` under `key`. returns `true` on success, `false` on failure. non string values are coerced via `String(value)`, so numbers, booleans, and json strings all work as long as you read them back consistently.
 
 ```javascript
-await App.native.storage.set('theme', 'dark');
-await App.native.storage.set('fontSize', 16);
-await App.native.storage.set('lastSeen', String(Date.now()));
+await dNative.storage.set('theme', 'dark');
+await dNative.storage.set('fontSize', 16);
+await dNative.storage.set('lastSeen', String(Date.now()));
 ```
 
-#### `App.native.storage.get(key)`
+#### `dNative.storage.get(key)`
 
 returns the stored string, or `null` if the key was never set. to distinguish a missing key from an empty string, check for `null` explicitly.
 
 ```javascript
-const theme = await App.native.storage.get('theme');
+const theme = await dNative.storage.get('theme');
 if (theme === null) {
   // first run
 }
 ```
 
-#### `App.native.storage.remove(key)`
+#### `dNative.storage.remove(key)`
 
 deletes the stored value. returns `true` if a value was removed, `false` otherwise (including when the key was already missing).
 
 ```javascript
-await App.native.storage.remove('theme');
+await dNative.storage.remove('theme');
 ```
 
 #### storage plugin notes
@@ -227,61 +227,61 @@ the crypto plugin gives every device a stable ecdsa p 256 sha 256 keypair, plus 
 
 the keypair is persisted to a stable alias on every platform: `com.dstrn.crypto.main_key` in the ios keychain, `dstrn_crypto_main_key` in the android keystore, and the same alias in the web's indexeddb. calling `generate()` is idempotent (the first call creates and persists the keypair, and every later call returns the same public key). the private key never leaves the secure store.
 
-#### `App.native.crypto.generate()`
+#### `dNative.crypto.generate()`
 
 returns the device's public key as a base64 encoded raw uncompressed point (65 bytes, starting with `0x04`) and the algorithm string `'ECDSA-P256-SHA256'`. idempotent: calling `generate()` repeatedly always returns the same public key on the same device.
 
 ```javascript
-const { publicKey, algorithm } = await App.native.crypto.generate();
+const { publicKey, algorithm } = await dNative.crypto.generate();
 console.log(algorithm); // 'ECDSA-P256-SHA256'
 ```
 
 the returned object is `{ publicKey: string, algorithm: string }`.
 
-#### `App.native.crypto.sign(data)`
+#### `dNative.crypto.sign(data)`
 
 signs `data` (base64 string) with the device's private key. returns `{ signature: string, algorithm: string }` where `signature` is a base64 encoded der asn.1 signature. rejects with a clear error if the keypair is unavailable (which should not happen after a successful `generate()`) or if `data` is not a valid base64 string.
 
 ```javascript
 const payload = btoa(JSON.stringify({ op: 'pair', device: deviceName }));
-const { signature } = await App.native.crypto.sign(payload);
+const { signature } = await dNative.crypto.sign(payload);
 ```
 
 the same payload and the same publicKey will verify on every platform.
 
-#### `App.native.crypto.verify(data, signature, publicKey)`
+#### `dNative.crypto.verify(data, signature, publicKey)`
 
 verifies that `signature` is a valid signature of `data` under `publicKey`. all three arguments are base64 strings. returns `true` on success, `false` on failure (including malformed base64, malformed signatures, and tampered signatures).
 
 ```javascript
-const ok = await App.native.crypto.verify(payload, signature, senderPublicKey);
+const ok = await dNative.crypto.verify(payload, signature, senderPublicKey);
 if (!ok) throw new Error('signature mismatch');
 ```
 
-#### `App.native.crypto.digest(data, algo?)`
+#### `dNative.crypto.digest(data, algo?)`
 
 hashes `data` (base64 string) with the requested algorithm. `algo` defaults to `'SHA-256'`. also accepts `'SHA-1'` and any algorithm the underlying platform supports (the web and ios accept `'SHA-256'` and `'SHA-1'`; android accepts the same in dashed or undashed form). returns the hash as a base64 string.
 
 ```javascript
-const hash = await App.native.crypto.digest(btoa('abc'), 'SHA-256');
+const hash = await dNative.crypto.digest(btoa('abc'), 'SHA-256');
 // hash === 'ungWv48Bz+pBQUDeXa4iI7ADYaOWG3Yr0FSxiyEyvg7gq9B3/L1lqg=='
 ```
 
-#### `App.native.crypto.export()`
+#### `dNative.crypto.export()`
 
 returns `{ publicKey, algorithm }` for the device's current keypair without signing anything. useful when you only need to share your public identity with a peer. behaves identically to `generate()` but is shorter to call.
 
 ```javascript
-const { publicKey } = await App.native.crypto.export();
+const { publicKey } = await dNative.crypto.export();
 ```
 
-#### `App.native.crypto.import(publicKey)`
+#### `dNative.crypto.import(publicKey)`
 
 imports a foreign public key into the local keystore so subsequent `verify` calls can use it without reimporting. returns `true` on success. on the web, this is a no op that just validates the key shape and resolves to `true`.
 
 ```javascript
-await App.native.crypto.import(peerPublicKey);
-const ok = await App.native.crypto.verify(data, signature, peerPublicKey);
+await dNative.crypto.import(peerPublicKey);
+const ok = await dNative.crypto.verify(data, signature, peerPublicKey);
 ```
 
 #### crypto plugin notes
@@ -298,59 +298,59 @@ single url audio playback with media session metadata, so the operating system c
 
 on ios the plugin uses `AVPlayer` and supports background playback and native now playing controls. on android it uses `MediaPlayer` plus `MediaSessionCompat` for the same effect. on the web and on desktop, the plugin falls back to `HTMLAudioElement` plus `MediaSession`, which is enough for in app playback and lock screen controls but cannot continue playing when the app is suspended.
 
-#### `App.native.audio.load(url)`
+#### `dNative.audio.load(url)`
 
 loads `url` as the current source. only one url is supported; calling `load()` again replaces the previous track. returns `true` on success, `false` if the url is invalid or the audio element rejected.
 
 ```javascript
-await App.native.audio.load(episodeUrl);
-await App.native.audio.play();
+await dNative.audio.load(episodeUrl);
+await dNative.audio.play();
 ```
 
-#### `App.native.audio.play()`
+#### `dNative.audio.play()`
 
 starts playback of the currently loaded track. returns `true`. if the browser blocks autoplay (no user gesture yet), the underlying promise rejection is swallowed and `true` is returned; you should still test for user gesture by listening to the user event yourself before calling `play()`.
 
 ```javascript
 button.addEventListener('click', async () => {
-  await App.native.audio.play();
+  await dNative.audio.play();
 });
 ```
 
-#### `App.native.audio.pause()`
+#### `dNative.audio.pause()`
 
 pauses playback without resetting the current position. returns `true`.
 
-#### `App.native.audio.resume()`
+#### `dNative.audio.resume()`
 
 alias for `play()`. useful when the api is exposed as play/pause from the system media controls but your own code models it as paused/resumed.
 
-#### `App.native.audio.seek(seconds)`
+#### `dNative.audio.seek(seconds)`
 
 moves the playhead to `seconds` from the start of the track. accepts a number; fractional values are honored for frame accurate seeking. returns `true` if a track is loaded, `false` if no element exists yet (call `load` first).
 
 ```javascript
-await App.native.audio.seek(120); // jump to two minutes in
+await dNative.audio.seek(120); // jump to two minutes in
 ```
 
-#### `App.native.audio.stop()`
+#### `dNative.audio.stop()`
 
 pauses playback and rewinds to the start of the track. returns `true`.
 
-#### `App.native.audio.setRate(rate, preservePitch?)`
+#### `dNative.audio.setRate(rate, preservePitch?)`
 
 sets playback speed. `rate` is a number (`0.5` for half speed, `2` for double, etc). `preservePitch` defaults to `false`: when `false`, the pitch tracks the rate; when `true`, the pitch is held constant and only the speed changes. returns `true`.
 
 ```javascript
-await App.native.audio.setRate(1.5, true); // 1.5x speed, normal pitch
+await dNative.audio.setRate(1.5, true); // 1.5x speed, normal pitch
 ```
 
-#### `App.native.audio.setMetadata(title, artist, album, duration, artwork)`
+#### `dNative.audio.setMetadata(title, artist, album, duration, artwork)`
 
 publishes metadata to the system media session so the lock screen and notification shade can show what's playing. all arguments are optional except `title`. `duration` is in seconds and must be a number. `artwork` is a url string. returns `true` on success, `false` if the platform has no media session support.
 
 ```javascript
-await App.native.audio.setMetadata(
+await dNative.audio.setMetadata(
   'episode 42: pairing flows',
   'dframework weekly',
   'season 2',
@@ -371,37 +371,37 @@ await App.native.audio.setMetadata(
 
 local notifications with a stable id per notification so you can update or cancel them after they're shown. on the web and desktop the plugin uses `window.Notification`; on ios it uses `UNUserNotificationCenter`; on android it uses `NotificationManagerCompat` with a runtime permission request on android 13+.
 
-#### `App.native.notifications.requestPermission()`
+#### `dNative.notifications.requestPermission()`
 
 returns the current permission state as a string: `'granted'`, `'denied'`, or `'prompt'`. if the state is `'prompt'`, the call will also prompt the user (which itself may resolve to `'granted'` or `'denied'`). on platforms without a notification api, returns `'denied'`.
 
 ```javascript
-const status = await App.native.notifications.requestPermission();
+const status = await dNative.notifications.requestPermission();
 if (status !== 'granted') {
   return notify('enable notifications in settings', 'warning');
 }
 ```
 
-#### `App.native.notifications.show(title, body?, id?)`
+#### `dNative.notifications.show(title, body?, id?)`
 
 shows a local notification with `title` as the visible title and `body` as the visible body. `id` is optional; if you supply one, you can later `cancel(id)` to dismiss it. if you don't, the plugin generates an id like `'dstrn-0'`, `'dstrn-1'`, etc. and you cannot reliably cancel that specific one later.
 
 returns the actual notification id used (your `id`, or the generated one). throws if the api is unavailable or if the permission has been denied.
 
 ```javascript
-const id = await App.native.notifications.show(
+const id = await dNative.notifications.show(
   'pairing complete',
   'tap to open the dashboard',
   'pairing-success-1'
 );
 ```
 
-#### `App.native.notifications.cancel(id)`
+#### `dNative.notifications.cancel(id)`
 
 dismisses the notification with the given `id`. returns `true` if the notification was found and dismissed, `false` if no notification with that id is known.
 
 ```javascript
-await App.native.notifications.cancel('pairing-success-1');
+await dNative.notifications.cancel('pairing-success-1');
 ```
 
 #### notifications plugin notes
@@ -667,7 +667,7 @@ calling this plugin from your application:
 
 ```javascript
 try {
-  const result = await App.native.barcode.scan();
+  const result = await dNative.barcode.scan();
   console.log(result.value, result.format);
 } catch (e) {
   notify('could not scan: ' + e.message, 'error');

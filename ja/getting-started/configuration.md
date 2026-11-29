@@ -418,7 +418,7 @@ export default {
   build: 1,
   icon: { source: 'native/assets/icon.png', background: '#ffffff', padding: 0 },
   splash: { enabled: true, background: '#0a0a0a', icon: 'native/assets/icon.png', iconSize: 0.3, fadeOut: 300 },
-  theme: { statusBar: 'dark', primary: '#d3ac5f', background: '#0a0a0a', navigationBar: '#0a0a0a', safeArea: true },
+  theme: { statusBar: 'light', primary: '#d3ac5f', background: '#0a0a0a', navigationBar: '#0a0a0a', safeArea: true },
   ios: { orientation: 'all', statusBarHidden: false },
   android: { orientation: 'unspecified', minSdk: 24, targetSdk: 34, permissions: ['INTERNET'] },
   desktop: { width: 1280, height: 720, resizable: true, minWidth: 800, minHeight: 600, titleBarStyle: 'default' },
@@ -441,7 +441,7 @@ export default {
 | `splash.icon` | 文字列（ファイルパス） | `'native/assets/icon.png'` | スプラッシュ画面の中央アイコン画像パス |
 | `splash.iconSize` | 数値（0から1の小数） | `0.3` | 画面領域に対するスプラッシュアイコンの縮尺比 |
 | `splash.fadeOut` | 整数（ミリ秒） | `300` | スプラッシュ画面消去時のトランジション時間（ミリ秒） |
-| `theme.statusBar` | `'light' \| 'dark'` | `'dark'` | ネイティブステータスバーアイコンの外観 |
+| `theme.statusBar` | `'light' \| 'dark'` | `'light'` | ネイティブステータスバーアイコンの外観 |
 | `theme.primary` | 文字列（16進カラーコード） | `'#d3ac5f'` | プライマリブランドアクセントカラー |
 | `theme.background` | 文字列（16進カラーコード） | `'#0a0a0a'` | WebViewおよびウィンドウコンテナの背景色 |
 | `theme.navigationBar` | 文字列（16進カラーコード） | `'#0a0a0a'` | Android下部システムナビゲーションバーの色 |

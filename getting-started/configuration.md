@@ -424,7 +424,7 @@ export default {
   build: 1,
   icon: { source: 'native/assets/icon.png', background: '#ffffff', padding: 0 },
   splash: { enabled: true, background: '#0a0a0a', icon: 'native/assets/icon.png', iconSize: 0.3, fadeOut: 300 },
-  theme: { statusBar: 'dark', primary: '#d3ac5f', background: '#0a0a0a', navigationBar: '#0a0a0a', safeArea: true },
+  theme: { statusBar: 'light', primary: '#d3ac5f', background: '#0a0a0a', navigationBar: '#0a0a0a', safeArea: true },
   ios: { orientation: 'all', statusBarHidden: false },
   android: { orientation: 'unspecified', minSdk: 24, targetSdk: 34, permissions: ['INTERNET'] },
   desktop: { width: 1280, height: 720, resizable: true, minWidth: 800, minHeight: 600, titleBarStyle: 'default' },
@@ -447,7 +447,7 @@ export default {
 | `splash.icon`           | string (file path)                           | `'native/assets/icon.png'`        | splash screen center icon image path                      |
 | `splash.iconSize`       | number (0 to 1 float)                        | `0.3`                             | splash icon scale relative to screen bounds               |
 | `splash.fadeOut`        | integer (milliseconds)                       | `300`                             | splash screen dismissal transition duration in ms         |
-| `theme.statusBar`       | `'light' \| 'dark'`                          | `'dark'`                          | native status bar icon appearance                         |
+| `theme.statusBar`       | `'light' \| 'dark'`                          | `'light'`                          | native status bar icon appearance                         |
 | `theme.primary`         | string (hex color)                           | `'#d3ac5f'`                       | primary brand accent color                                |
 | `theme.background`      | string (hex color)                           | `'#0a0a0a'`                       | webview and window container background color             |
 | `theme.navigationBar`   | string (hex color)                           | `'#0a0a0a'`                       | android bottom system navigation bar color                |

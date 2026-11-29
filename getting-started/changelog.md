@@ -66,6 +66,8 @@ v0.21.0 marks the consolidated production release of dframework, bringing togeth
 ### frontend pipeline and spa router
 
 - lightweight client side spa router intercepting `<d-link>` navigation and `<d-form>` submissions with pushstate history
+- dynamic swap target resolution via `dSPA.targets`
+- post navigation lifecycle notifications via `dspa:navigated` window events
 - declarative DOM event binding via `d-wire` and live update binding via `d-live`
 - built in custom UI elements (`d-hold-button`, `d-modal`, `d-drawer`, `d-dropdown`, `d-combobox`, `d-file-input`, `d-color-picker`, `d-toggle`, `d-slider`, `d-skeleton`, `d-context-menu`)
 - utility class styling system (`dstrn.css`) with 3 tier elevation (`bg-container-d`, `bg-container`, `bg-container-l`), contrast hierarchy, and responsive breakpoint prefixes
@@ -93,7 +95,7 @@ v0.21.0 marks the consolidated production release of dframework, bringing togeth
 
 ### native bridge and platform runtimes
 
-- cross platform native bridge exposing unified `App.native` client APIs across web and native shells
+- cross platform native bridge exposing unified `dNative` client APIs across web and native shells
 - ios runtime shell built in swift using pure bounds windowing, webkit view, and native bridge dispatch
 - android runtime shell built in kotlin using secure webview configuration and bridge interfaces
 - desktop runtime shell built in rust with tauri and isolated webview security profiles
