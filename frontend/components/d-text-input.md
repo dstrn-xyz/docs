@@ -34,20 +34,22 @@ enhanced input field with icon prefixes, keyboard shortcut binding, number stepp
 | `min`          | `min`          | `string`  | `""`     | no   | minimum number value                                        |
 | `max`          | `max`          | `string`  | `""`     | no   | maximum number value                                        |
 | `step`         | `step`         | `string`  | `"1"`    | no   | step value for number controls                              |
+| `error`        | `error`        | `string`  | `""`     | no   | validation error message                                    |
+| `haptic`       | `haptic`       | `string`  | `""`     | no   | disables tactile vibration when set to false                |
 
 ## programmatic api
 
 ```javascript
 const input = select('d-text-input');
 
-// update value
 input.value = 'search term';
-
-// read or modify properties
 input.placeholder = 'type command';
 input.disabled = false;
+input.error = 'invalid email';
 
-// programmatic focus and blur
+input.showError('invalid email');
+input.clearError();
+
 input.focus();
 input.blur();
 ```

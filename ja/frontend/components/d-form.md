@@ -23,6 +23,7 @@ CSRFトークンの自動注入、クライアント側バリデーション、�
 | `navigate`     | `navigate`    | `boolean` | `false`      | いいえ   | ブラウザー履歴を更新しHTML返却時にSPAルーターを使用             |
 | `force-reload` | `forceReload` | `string`  | `""`         | いいえ   | リロード条件（`""`、`"true"`、`"all"`、`"success"`、`"error"`） |
 | `callback`     | `callback`    | `string`  | `""`         | いいえ   | レスポンス成功後に実行されるグローバルwindow関数の名前          |
+| `haptic`       | `haptic`      | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                   |
 
 <a name="プログラム用api（d-form）"></a>
 
@@ -59,6 +60,7 @@ form.setDisabled(true);
 - `X-Requested-With: dSPAHttpRequest`および`X-CSRF-TOKEN`ヘッダーを自動注入します。
 - リクエストの重複を防ぐため送信処理中はすべての入力、ボタン、フォームコントロールを無効化します。
 - クライアント側ルールが定義されている場合それを評価します（バリデーション失敗時は送信を中止しインラインフィールドエラーを注入します）。
+- カスタム入力コンポーネント（d-text-inputやd-otpなど）が存在する場合はshowError()メソッドを通じてエラーを委譲しモバイル環境で触覚エラーフィードバックをトリガーします。
 - ファイルアップロードの場合は`multipart/form-data`を送信します（標準フィールドの場合は`application/x-www-form-urlencoded`を送信します）。
 
 <a name="レスポンスライフサイクル"></a>

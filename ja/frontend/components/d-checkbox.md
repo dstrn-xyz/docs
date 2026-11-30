@@ -23,6 +23,7 @@
 | `value`     | `value`     | `string`  | `"on"`       | いいえ   | チェック時に送信されるフォームペイロード値                         |
 | `placement` | `placement` | `string`  | `"after"`    | いいえ   | ラベルに対するトグルの配置位置（`"after"`または`"before"`）        |
 | `disabled`  | `disabled`  | `boolean` | `false`      | いいえ   | 操作を無効化しフォーム送信ペイロードから除外する                   |
+| `haptic`    | `haptic`    | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                     |
 
 ## プログラム用api
 

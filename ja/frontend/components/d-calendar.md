@@ -32,6 +32,7 @@
 | `week-starts-on`    | `weekStartsOn`    | `number`  | `0`          | いいえ   | 週の開始曜日（`0` 日曜日、`1` 月曜日）                        |
 | `show-outside-days` | `showOutsideDays` | `boolean` | `true`       | いいえ   | 前後の月の日付を表示するかどうか                              |
 | `disabled`          | `disabled`        | `boolean` | `false`      | いいえ   | 操作を無効化しグリッドを半透明表示                            |
+| `haptic`            | `haptic`          | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                 |
 
 <a name="プログラム用apid-calendar"></a>
 ## プログラム用api（d-calendar）

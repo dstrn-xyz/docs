@@ -23,6 +23,8 @@ form associated one time password and verification code input handled by a singl
 | `invalid`   | `invalid`   | `boolean` | `false`    | no   | applies error border styling to all slots                                          |
 | `autofocus` | `autofocus` | `boolean` | `false`    | no   | focuses the OTP input automatically on mount                                       |
 | `uppercase` | `uppercase` | `boolean` | `false`    | no   | transforms entered letters to uppercase before validation                          |
+| `error`     | `error`     | `string`  | `""`       | no   | validation error message                                                           |
+| `haptic`    | `haptic`    | `string`  | `""`       | no   | disables tactile vibration when set to false                                       |
 
 <a name="programmatic-api-d-otp"></a>
 ## programmatic api
@@ -31,7 +33,8 @@ form associated one time password and verification code input handled by a singl
 const otp = select('d-otp');
 
 otp.focus();
-otp.error('invalid verification code');
+otp.error = 'invalid verification code';
+otp.showError('invalid verification code');
 otp.clearError();
 otp.clear();
 ```
@@ -49,3 +52,4 @@ otp.clear();
 ## behavior
 
 - uses a single underlying `<input autocomplete="one-time-code">` so mobile autofill, clipboard paste (automatically stripping separators or non matching characters), and backspace work normally.
+- features pop animations on entered characters, a blinking caret on empty active slots, clean border color transitions without glow, a shake animation with showError(), and automatic error clearance when typing resumes.

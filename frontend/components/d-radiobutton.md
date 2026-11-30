@@ -20,6 +20,7 @@ form associated radio button with sibling group coordination, optional descripti
 | `description` | `description` | `string`  | `""`       | no   | optional muted secondary text displayed beneath the label          |
 | `placement`   | `placement`   | `string`  | `"before"` | no   | radio position relative to label (`"before"` or `"after"`)         |
 | `disabled`    | `disabled`    | `boolean` | `false`    | no   | disables interaction and excludes the field from form submission   |
+| `haptic`      | `haptic`      | `string`  | `""`       | no   | disables tactile vibration when set to false                       |
 
 <a name="programmatic-api-d-radiobutton"></a>
 ## programmatic api

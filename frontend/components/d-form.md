@@ -23,6 +23,7 @@ ajax form container with automatic csrf token injection, client side validation,
 | `navigate`     | `navigate`    | `boolean` | `false`  | no   | updates browser history and uses spa router when html is returned  |
 | `force-reload` | `forceReload` | `string`  | `""`     | no   | reload condition (`""`, `"true"`, `"all"`, `"success"`, `"error"`) |
 | `callback`     | `callback`    | `string`  | `""`     | no   | name of global window function executed after successful response  |
+| `haptic`       | `haptic`      | `string`  | `""`     | no   | disables tactile vibration when set to false                       |
 
 <a name="programmatic-api-d-form"></a>
 
@@ -66,6 +67,7 @@ form.setDisabled(true);
 - injects `X-Requested-With: dSPAHttpRequest` and `X-CSRF-TOKEN` headers automatically.
 - disables all inputs, buttons, and form controls during in flight submission to prevent duplicate requests.
 - evaluates client side rules if defined (prevents submission and injects inline field errors if validation fails).
+- delegates field errors to custom components (like d-text-input and d-otp) via their showError() method and triggers error haptic feedback on mobile.
 - for file uploads, sends `multipart/form-data` (for standard fields, sends `application/x-www-form-urlencoded`).
 
 <a name="response-lifecycle"></a>

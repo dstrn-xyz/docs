@@ -23,6 +23,7 @@ form associated checkbox switch with synchronized label and native form submissi
 | `value`     | `value`     | `string`  | `"on"`       | no   | form submission payload sent when checked                       |
 | `placement` | `placement` | `string`  | `"after"`    | no   | toggle position relative to the label (`"after"` or `"before"`) |
 | `disabled`  | `disabled`  | `boolean` | `false`      | no   | disables interaction and omits the field from form payloads     |
+| `haptic`    | `haptic`    | `string`  | `""`         | no   | disables tactile vibration when set to false                    |
 
 ## programmatic api
 

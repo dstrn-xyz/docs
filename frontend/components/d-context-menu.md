@@ -25,6 +25,7 @@ contextual right click menu with boundary clamping and outside click suppression
 | :-------- | :------- | :-------- | :------ | :--- | :-------------------------------------------------------------- |
 | `opened`  | `opened` | `boolean` | `false` | no   | whether the context menu is open                                |
 | `parent`  | `parent` | `string`  | `""`    | no   | selector for target parent element (defaults to parent element) |
+| `haptic`  | `haptic` | `string`  | `""`    | no   | disables tactile vibration when set to false                    |
 
 ## programmatic api
 

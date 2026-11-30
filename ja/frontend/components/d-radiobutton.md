@@ -20,6 +20,7 @@
 | `description` | `description` | `string`  | `""`         | いいえ   | ラベル下部に表示する補足説明テキスト                               |
 | `placement`   | `placement`   | `string`  | `"before"`   | いいえ   | ラベルに対するラジオ円の配置（`"before"`または`"after"`）          |
 | `disabled`    | `disabled`    | `boolean` | `false`      | いいえ   | 操作を無効化しフォーム送信から除外する                             |
+| `haptic`      | `haptic`      | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                     |
 
 <a name="プログラム用apid-radiobutton"></a>
 ## プログラム用api（d-radiobutton）

@@ -28,6 +28,7 @@
 | `textactivecolor` | `textActiveColor` | `string` | `""`                          | いいえ   | アクティブ項目のテキスト色（デフォルトは自動コントラスト） |
 | `bgcolor`         | `bgColor`         | `string` | `"var(--container-l)"`        | いいえ   | ベース背景色                                      |
 | `hovercolor`      | `hoverColor`      | `string` | `""`                          | いいえ   | ホバー背景色（デフォルトはテーマ適応）            |
+| `haptic`          | `haptic`          | `string` | `""`                          | いいえ   | falseに設定すると触覚バイブレーションを無効化     |
 
 ## プログラム用api
 

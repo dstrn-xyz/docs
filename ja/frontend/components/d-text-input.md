@@ -34,6 +34,8 @@
 | `min`          | `min`          | `string`  | `""`         | いいえ   | 最小数値                                                        |
 | `max`          | `max`          | `string`  | `""`         | いいえ   | 最大数値                                                        |
 | `step`         | `step`         | `string`  | `"1"`        | いいえ   | 数値コントロールのステップ値                                    |
+| `error`        | `error`        | `string`  | `""`         | いいえ   | バリデーションエラーメッセージ                                  |
+| `haptic`       | `haptic`       | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                   |
 
 ## プログラム用api
 
@@ -43,6 +45,11 @@ const input = select('d-text-input');
 input.value = 'search term';
 input.placeholder = 'type command';
 input.disabled = false;
+input.error = 'invalid email';
+
+input.showError('invalid email');
+input.clearError();
+
 input.focus();
 input.blur();
 ```

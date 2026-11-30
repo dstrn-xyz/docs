@@ -28,6 +28,7 @@ segmented toggle control with magnetic hover indicators and animated transitions
 | `textactivecolor` | `textActiveColor` | `string` | `""`                   | no   | active option text color (auto contrast by default)   |
 | `bgcolor`         | `bgColor`         | `string` | `"var(--container-l)"` | no   | base background color                                 |
 | `hovercolor`      | `hoverColor`      | `string` | `""`                   | no   | hover background color (theme adaptive by default)    |
+| `haptic`          | `haptic`          | `string` | `""`                   | no   | disables tactile vibration when set to false          |
 
 ## programmatic api
 

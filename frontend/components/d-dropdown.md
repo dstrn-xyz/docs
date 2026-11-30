@@ -23,6 +23,7 @@ collapsible accordion dropdown container, perfect for faqs.
 | :-------- | :------- | :-------- | :----------- | :--- | :----------------------------------------------- |
 | `header`  | `header` | `string`  | `"dropdown"` | no   | title text displayed on the clickable header bar |
 | `opened`  | `opened` | `boolean` | `false`      | no   | whether the dropdown is expanded                 |
+| `haptic`  | `haptic` | `string`  | `""`         | no   | disables tactile vibration when set to false     |
 
 ## programmatic api
 

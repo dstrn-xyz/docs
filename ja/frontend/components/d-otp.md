@@ -23,6 +23,8 @@
 | `invalid`   | `invalid`   | `boolean` | `false`      | いいえ   | 全スロットにエラーボーダー状態を適用                                     |
 | `autofocus` | `autofocus` | `boolean` | `false`      | いいえ   | マウント時に自動フォーカスする                                           |
 | `uppercase` | `uppercase` | `boolean` | `false`      | いいえ   | 入力英字を大文字に変換して検証する                                       |
+| `error`     | `error`     | `string`  | `""`         | いいえ   | バリデーションエラーメッセージ                                           |
+| `haptic`    | `haptic`    | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                             |
 
 <a name="プログラム用apid-otp"></a>
 ## プログラム用api（d-otp）
@@ -31,7 +33,8 @@
 const otp = select('d-otp');
 
 otp.focus();
-otp.error('invalid verification code');
+otp.error = 'invalid verification code';
+otp.showError('invalid verification code');
 otp.clearError();
 otp.clear();
 ```
@@ -49,4 +52,4 @@ otp.clear();
 ## 動作仕様（d-otp）
 
 - 単一の`<input autocomplete="one-time-code">`を背面に配置しているため、モバイル自動入力や区切り文字付きコードの貼り付け、バックスペース削除が自然に動作します。
-- 入力文字のポップアニメーション、空アクティブスロットの点滅キャレット、グローを使わないクリアなボーダー色変化、`error()`によるシェイク表示を備え、再入力時にエラー状態を自動解除します。
+- 入力文字のポップアニメーション、空アクティブスロットの点滅キャレット、グローを使わないクリアなボーダー色変化、`showError()`によるシェイク表示を備え、再入力時にエラー状態を自動解除します。

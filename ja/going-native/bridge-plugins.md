@@ -12,6 +12,7 @@
   - [cryptoプラグイン](#cryptoプラグイン)
   - [audioプラグイン](#audioプラグイン)
   - [notificationsプラグイン](#notificationsプラグイン)
+  - [hapticsプラグイン](#hapticsプラグイン)
   - [独自プラグインの作成](#独自プラグインの作成)
     - [4ファイル構成の規約](#4ファイル構成の規約)
     - [javascriptリファレンス実装](#javascriptリファレンス実装)
@@ -30,7 +31,7 @@
 
 ネイティブブリッジを使用するとウェブスタックから離れることなくios、android、desktop上のデバイスapiにjavascriptコードからアクセスできます。すべてが単一のオブジェクト`dNative`を通じて公開されすべてのプラットフォームで同じように動作します。
 
-各機能は「プラグイン」です。フレームワークには6つのコアプラグインが同梱されており必要に応じて独自のプラグインを自由に追加できます。すべてのプラグインは同じ4ファイル規約（言語ごとに1ファイル）に従うためjavascriptで一度記述したメソッドにはswift、kotlin、rustの対応する実装が存在し必要に応じて実装またはスキップできます。
+各機能は「プラグイン」です。フレームワークには7つのコアプラグインが同梱されており必要に応じて独自のプラグインを自由に追加できます。すべてのプラグインは同じ4ファイル規約（言語ごとに1ファイル）に従うためjavascriptで一度記述したメソッドにはswift、kotlin、rustの対応する実装が存在し必要に応じて実装またはスキップできます。
 
 このドキュメントではその両面を扱います。アプリケーションコードから呼び出す公開`dNative.*`インターフェースと機能をプラットフォーム上でネイティブに実行したい場合に使用する4ファイルの構成です。
 
@@ -54,7 +55,7 @@ const id = await dNative.notifications.show('pairing complete', 'tap to open', '
 `dNative.<plugin>.<method>(args)`を呼び出すとブリッジはネイティブランタイムが起動時に登録したプラグインごとのメソッドマップを確認します:
 
 - メソッドがネイティブメソッドとして登録されている場合呼び出しはネイティブレイヤー（iosではswift、androidではkotlin、desktopではtauriコマンド）に転送されネイティブの結果がpromiseとして返されます。
-- メソッドがネイティブとして登録されていない場合呼び出しはjavascriptリファレンス実装を直接実行します。これはそのプラットフォームにネイティブファイルが存在しないプラグイン（例: desktop audio、desktop notifications、desktop crypto、desktop device）の場合やネイティブレイヤーが応答しない場合のフォールバックとして発生します。
+- メソッドがネイティブとして登録されていない場合呼び出しはjavascriptリファレンス実装を直接実行します。これはそのプラットフォームにネイティブファイルが存在しないプラグイン（例: desktop audio、desktop notifications、desktop crypto、desktop device、desktop haptics）の場合やネイティブレイヤーが応答しない場合のフォールバックとして発生します。
 
 この判定はプラグイン単位ではなくメソッド単位で行われます。同一プラットフォーム上でアプローチを混在させたい場合`audio.play`をネイティブとして登録し（iosでavplayerを使用）、`audio.load`を未登録のままにしておく（html audio要素を使用）ことができます。
 
@@ -78,7 +79,7 @@ if (granted !== 'granted') {
 
 ### 自動登録されるコアプラグイン
 
-フレームワークは6つのコアプラグインを自動的に登録します。各プラグインの詳細は以下のとおりです:
+フレームワークは7つのコアプラグインを自動的に登録します。各プラグインの詳細は以下のとおりです:
 
 - `auth`（ローカルセッションidと汎用キーバリューストア）
 - `device`（プラットフォームおよびモデルのメタデータ）
@@ -86,6 +87,7 @@ if (granted !== 'granted') {
 - `crypto`（ecdsa p 256 sha 256のキーペア生成、署名、検証、ダイジェスト）
 - `audio`（メディアセッションメタデータを備えた単一url再生）
 - `notifications`（ローカル通知の表示とキャンセル）
+- `haptics`（触覚フィードバックおよびデバイスバイブレーションパターン）
 
 <a name="authプラグイン"></a>
 
@@ -410,6 +412,90 @@ await dNative.notifications.cancel('pairing-success-1');
 - 明示的な`id`を付与していない通知は設計上キャンセルの追跡対象外となります。後でキャンセルする必要がある場合は常に`id`を渡してください。
 - プラグインは通知を将来の時刻にスケジュールしません。それが必要な場合はプッシュ通知またはジョブキューを使用してサーバーからスケジュールしてください。
 
+<a name="hapticsプラグイン"></a>
+
+## hapticsプラグイン
+
+インタラクション、完了、エラー時のモバイルデバイス向け触覚バイブレーションパターンです。iosでは`UIImpactFeedbackGenerator`、`UINotificationFeedbackGenerator`、`UISelectionFeedbackGenerator`を使用しandroidでは`VibrationEffect`（`Vibrator`へのフォールバック付き）を使用します。バイブレーションハードウェアを持たないデスクトップ環境やブラウザでは例外をスローせず安全に何もしません。
+
+#### `dNative.haptics.impact(style?)`
+
+物理的な衝突の触覚をトリガーします。`style`には`'light'`、`'medium'`、`'heavy'`、`'rigid'`、`'soft'`を指定できます。デフォルトは`'medium'`です。
+
+```javascript
+await dNative.haptics.impact('light');
+```
+
+#### `dNative.haptics.notification(type?)`
+
+処理の完了やアラートのフィードバックをトリガーします。`type`には`'success'`、`'warning'`、`'error'`を指定できます。デフォルトは`'success'`です。
+
+```javascript
+await dNative.haptics.notification('error');
+```
+
+#### `dNative.haptics.selection()`
+
+リスト、ピッカー、トグルでの項目選択用に設計された軽いクリック感をトリガーします。
+
+```javascript
+await dNative.haptics.selection();
+```
+
+#### `dNative.haptics.vibrate(duration?)`
+
+指定したミリ秒数だけデバイスを振動させます。デフォルトは40msです。
+
+```javascript
+await dNative.haptics.vibrate(100);
+```
+
+#### `window.haptic(type, target?)`
+
+フレームワークはグローバルヘルパー関数`window.haptic`および`window.dUtils.haptic`をバンドルしています。`dNative.haptics`をラップし以下の機能を提供します:
+
+- モーターの連続駆動を防ぐ80msウィンドウの自動重複排除
+- 優先度の上書き（`error`、`warning`、`success`、`heavy`、`impact`などの重要フィードバックが`selection`や`light`などの低優先度フィードバックを即座に上書き）
+- コンテナオプトアウト（`target`またはその祖先要素に`[haptic="false"]`が含まれている場合に振動を抑制）
+- 継続時間の短縮指定（ミリ秒数を`type`に直接渡すか`'vibrate'`の第2引数として指定可能）
+
+```javascript
+// 単体呼び出し
+window.haptic('selection');
+
+// 指定時間バイブレーション
+window.haptic(100);
+window.haptic('vibrate', 100);
+
+// オプトアウトを適用する要素を渡す
+window.haptic('error', inputElement);
+```
+
+#### コンポーネント統合
+
+同梱されているフレームワークコンポーネントはモバイルデバイス上で自動的にハプティクスをトリガーします:
+
+- `d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`: `selection`
+- `d-hold-button`: 完了時に`impact`
+- `d-otp`: 入力時および完了時に`selection`、`showError()`呼び出し時に`error`
+- `d-text-input`, `d-form`: バリデーションエラー時に`error`
+
+個別コンポーネントまたはフォーム全体でハプティクスを無効にするには`haptic="false"`を付与します:
+
+```html
+<d-toggle haptic="false"></d-toggle>
+
+<d-form haptic="false">
+  <d-text-input name="email"></d-text-input>
+</d-form>
+```
+
+#### hapticsプラグインの注意点
+
+- バイブレーションモーターを持たないデスクトップ環境やデスクトップブラウザではハプティクス呼び出しは安全に無視されます。
+- androidでは`AndroidManifest.xml`に`VIBRATE`権限が必要です（ランタイムのひな形に含まれています）。
+- iosではvibrateはシステムバイブレーションアラートをトリガーします（durationパラメーターはandroidおよびwebで有効です）。
+
 <a name="独自プラグインの作成"></a>
 
 ## 独自プラグインの作成
@@ -579,7 +665,7 @@ desktop webviewはほとんどのブラウザapi（`fetch`、`crypto.subtle`、`
 - `Plugin.swift`がiosで`case "scan":`ブランチを宣言している場合ブリッジは`barcode.scan`をネイティブとして登録しjavascriptからのすべての呼び出しはブリッジ経由で転送されます。
 - そのブランチ（またはファイル全体）を削除した場合ブリッジはios上で`barcode.scan`をネイティブとして登録しないためwebview内でjavascript実装が実行されます。これが実際の「フォールバック」の意味です（ネイティブファイルが見つからないために失敗するプラットフォームコードパスはありません）。
 - ブリッジがメソッドをネイティブとして登録しているにもかかわらずネイティブ呼び出しがリジェクトされた場合ブリッジはそのリジェクトをpromiseに伝播させます。サイレントにjavascriptにフォールバックすることはありません。ネイティブ実装は成功するか明確なメッセージとともにリジェクトするように設計してください。
-- desktop audio、desktop notifications、desktop crypto、desktop deviceは現在すべてjavascriptにフォールバックします（コアフレームワークにはこれらに対応する`Plugin.rs`はありません）。desktopでプラットフォーム固有の動作が必要な場合にのみ記述してください。
+- desktop audio、desktop notifications、desktop crypto、desktop device、desktop hapticsは現在すべてjavascriptにフォールバックします（コアフレームワークにはこれらに対応する`Plugin.rs`はありません）。desktopでプラットフォーム固有の動作が必要な場合にのみ記述してください。
 
 <a name="エンドツーエンドの例（バーコードスキャナー）"></a>
 

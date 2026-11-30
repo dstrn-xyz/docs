@@ -21,6 +21,7 @@
 | `delay`    | `delay`    | `number`  | `800`        | いいえ   | アクション実行前に必要な長押し時間（ミリ秒） |
 | `type`     | `type`     | `string`  | `"button"`   | いいえ   | ボタンタイプ（`"button"`、`"submit"`）       |
 | `disabled` | `disabled` | `boolean` | `false`      | いいえ   | ボタンが無効化されているかどうか             |
+| `haptic`   | `haptic`   | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化 |
 
 ## プログラム用api
 

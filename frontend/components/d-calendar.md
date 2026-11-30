@@ -32,6 +32,7 @@ interactive calendar featuring single, range, and multiple date selection, nativ
 | `week-starts-on`    | `weekStartsOn`    | `number`  | `0`        | no   | first day of week (`0` Sunday or `1` Monday)                             |
 | `show-outside-days` | `showOutsideDays` | `boolean` | `true`     | no   | whether to show adjacent month padding days in the grid                  |
 | `disabled`          | `disabled`        | `boolean` | `false`    | no   | disables interaction and dims grid opacity                               |
+| `haptic`            | `haptic`          | `string`  | `""`       | no   | disables tactile vibration when set to false                             |
 
 <a name="programmatic-api-d-calendar"></a>
 ## programmatic api

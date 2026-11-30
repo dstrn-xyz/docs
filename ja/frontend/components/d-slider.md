@@ -28,6 +28,7 @@
 | `fillcolor`  | `fillColor`  | `string`  | `"var(--accent-d)"`     | いいえ   | アクティブトラックの塗りつぶしカラー変数                           |
 | `trackcolor` | `trackColor` | `string`  | `"var(--border-muted)"` | いいえ   | 非アクティブトラックの背景カラー変数                               |
 | `sfx`        | `sfx`        | `string`  | 組み込み                | いいえ   | 効果音のオーディオURLまたはbase64オーディオペイロード              |
+| `haptic`     | `haptic`     | `string`  | `""`                    | いいえ   | falseに設定すると触覚バイブレーションを無効化                     |
 
 ## プログラム用api
 

@@ -21,6 +21,7 @@ press and hold button that prevents accidental triggers of destructive operation
 | `delay`    | `delay`    | `number`  | `800`      | no   | hold duration in milliseconds required before triggering action |
 | `type`     | `type`     | `string`  | `"button"` | no   | button type (`"button"`, `"submit"`)                            |
 | `disabled` | `disabled` | `boolean` | `false`    | no   | whether the button is disabled                                  |
+| `haptic`   | `haptic`   | `string`  | `""`       | no   | disables tactile vibration when set to false                    |
 
 ## programmatic api
 

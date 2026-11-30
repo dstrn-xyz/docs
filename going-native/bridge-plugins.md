@@ -12,6 +12,7 @@
   - [crypto plugin](#crypto-plugin)
   - [audio plugin](#audio-plugin)
   - [notifications plugin](#notifications-plugin)
+  - [haptics plugin](#haptics-plugin)
   - [creating your own plugins](#creating-your-own-plugins)
     - [the four file convention](#the-four-file-convention)
     - [the javascript reference implementation](#the-javascript-reference-implementation)
@@ -30,7 +31,7 @@
 
 the native bridge gives your javascript code access to device apis on ios, android, and desktop without leaving the web stack. everything is exposed through a single object, `dNative`, that works the same way on every platform.
 
-each capability is a *plugin*. the framework ships six core plugins and lets you add as many of your own as you need. every plugin follows the same four file convention (one file per language), so a method you write once in javascript has matching implementations for swift, kotlin, and rust that you can fill in or skip.
+each capability is a *plugin*. the framework ships seven core plugins and lets you add as many of your own as you need. every plugin follows the same four file convention (one file per language), so a method you write once in javascript has matching implementations for swift, kotlin, and rust that you can fill in or skip.
 
 this document covers both ends of that: the public `dNative.*` surface you call from your application code, and the four file layout you use when you want a capability to run natively on a platform.
 
@@ -54,7 +55,7 @@ const id = await dNative.notifications.show('pairing complete', 'tap to open', '
 when you call `dNative.<plugin>.<method>(...)`, the bridge looks at the per plugin method map that the native runtime registered at boot:
 
 - if the method is registered as a native method, the call is forwarded to the native layer (swift on ios, kotlin on android, the tauri command on desktop) and you receive the native result back as a promise.
-- if the method is not registered as native, the call runs the javascript reference implementation directly. this happens for plugins that have no native file on that platform (desktop audio, desktop notifications, desktop crypto, desktop device, for example), and as a graceful fallback if the native layer fails to respond.
+- if the method is not registered as native, the call runs the javascript reference implementation directly. this happens for plugins that have no native file on that platform (desktop audio, desktop notifications, desktop crypto, desktop device, desktop haptics, for example), and as a graceful fallback if the native layer fails to respond.
 
 this decision is per method, not per plugin. you can register `audio.play` as native (so it uses avplayer on ios) and leave `audio.load` unregistered (so it uses the html audio element) on the same platform if you want to mix approaches.
 
@@ -78,7 +79,7 @@ if (granted !== 'granted') {
 
 ### the auto registered core plugins
 
-the framework registers six core plugins automatically. each one is documented in full below:
+the framework registers seven core plugins automatically. each one is documented in full below:
 
 - `auth`: local session id plus a generic key value store
 - `device`: platform and model metadata
@@ -86,6 +87,7 @@ the framework registers six core plugins automatically. each one is documented i
 - `crypto`: ecdsa p 256 sha 256 keypair, sign, verify, digest
 - `audio`: single url playback with media session metadata
 - `notifications`: show and cancel local notifications
+- `haptics`: tactile feedback and device vibration patterns
 
 <a name="auth-plugin"></a>
 
@@ -410,6 +412,90 @@ await dNative.notifications.cancel('pairing-success-1');
 - notifications you do not give an explicit `id` to are not tracked for cancellation, by design. if you need to cancel later, always pass an `id`.
 - the plugin does not schedule notifications for a future time. if you need that, schedule from your server using push notifications or a job queue.
 
+<a name="haptics-plugin"></a>
+
+## haptics plugin
+
+tactile vibration patterns on mobile devices for interactions, completions, and errors. on ios the plugin uses `UIImpactFeedbackGenerator`, `UINotificationFeedbackGenerator`, and `UISelectionFeedbackGenerator`; on android it uses `VibrationEffect` with fallback to `Vibrator`; on desktop and browser environments without vibration hardware it completes cleanly without throwing.
+
+#### `dNative.haptics.impact(style?)`
+
+triggers a physical collision sensation. `style` accepts `'light'`, `'medium'`, `'heavy'`, `'rigid'`, or `'soft'`. defaults to `'medium'`.
+
+```javascript
+await dNative.haptics.impact('light');
+```
+
+#### `dNative.haptics.notification(type?)`
+
+triggers feedback for task completion or alerts. `type` accepts `'success'`, `'warning'`, or `'error'`. defaults to `'success'`.
+
+```javascript
+await dNative.haptics.notification('error');
+```
+
+#### `dNative.haptics.selection()`
+
+triggers a discrete tick designed for selecting items in lists, pickers, or toggles.
+
+```javascript
+await dNative.haptics.selection();
+```
+
+#### `dNative.haptics.vibrate(duration?)`
+
+vibrates the device for a specified duration in milliseconds. defaults to 40ms.
+
+```javascript
+await dNative.haptics.vibrate(100);
+```
+
+#### `window.haptic(type, target?)`
+
+the framework bundles a global helper function on `window.haptic` and `window.dUtils.haptic`. it wraps `dNative.haptics` with:
+
+- automatic deduplication within an 80ms window to prevent motor stutter
+- priority overrides so critical feedback (`error`, `warning`, `success`, `heavy`, `impact`) immediately interrupts low priority feedback (`selection`, `light`)
+- container opt out: checks if `target` or any ancestor contains `[haptic="false"]` and suppresses vibration when present
+- duration shorthand: accepts a duration in milliseconds directly as `type` or as second argument with `'vibrate'`
+
+```javascript
+// standalone call
+window.haptic('selection');
+
+// custom duration
+window.haptic(100);
+window.haptic('vibrate', 100);
+
+// passing element to respect opt out
+window.haptic('error', inputElement);
+```
+
+#### component integration
+
+bundled framework components automatically trigger haptics on mobile devices:
+
+- `d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`: `selection`
+- `d-hold-button`: `impact` on completion
+- `d-otp`: `selection` on typing and completion, `error` on `showError()` calls
+- `d-text-input`, `d-form`: `error` on validation errors
+
+to disable haptics on an individual component or a whole form, add `haptic="false"`:
+
+```html
+<d-toggle haptic="false"></d-toggle>
+
+<d-form haptic="false">
+  <d-text-input name="email"></d-text-input>
+</d-form>
+```
+
+#### haptics plugin notes
+
+- desktop systems and desktop web browsers without vibration motors ignore haptic calls gracefully.
+- android requires the `VIBRATE` permission in `AndroidManifest.xml` (bundled in runtime scaffolding).
+- on ios, vibrate triggers the system vibration alert (the duration parameter is respected on android and web).
+
 <a name="creating-your-own-plugins"></a>
 
 ## creating your own plugins
@@ -579,7 +665,7 @@ deciding which implementation runs is per method per platform:
 - if `Plugin.swift` declares a `case "scan":` branch on ios, the bridge registers `barcode.scan` as native and every call from javascript is forwarded over the bridge.
 - if you delete that branch (or the entire file), the bridge does not register `barcode.scan` as native on ios, so the javascript impl runs in the webview. this is what "fallback" means in practice: there is no platform code path that fails because a native file is missing.
 - if the bridge registers a method as native but the native call rejects, the bridge surfaces the rejection to your promise; it does not silently fall back to javascript. design your native impls to either succeed or reject with a clear message.
-- desktop audio, desktop notifications, desktop crypto, and desktop device all currently fall back to javascript (there is no `Plugin.rs` for those in the core framework). write one only if you need platform specific behavior on desktop.
+- desktop audio, desktop notifications, desktop crypto, desktop device, and desktop haptics all currently fall back to javascript (there is no `Plugin.rs` for those in the core framework). write one only if you need platform specific behavior on desktop.
 
 <a name="end-to-end-example-a-barcode-scanner"></a>
 

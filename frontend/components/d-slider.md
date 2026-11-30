@@ -28,6 +28,7 @@ range slider with pointer dragging, keyboard navigation, audio feedback, and aut
 | `fillcolor`  | `fillColor`  | `string`  | `"var(--accent-d)"`     | no   | active track fill color variable                        |
 | `trackcolor` | `trackColor` | `string`  | `"var(--border-muted)"` | no   | inactive track background color variable                |
 | `sfx`        | `sfx`        | `string`  | embedded                | no   | audio sound effect URL or base64 audio payload          |
+| `haptic`     | `haptic`     | `string`  | `""`                    | no   | disables tactile vibration when set to false            |
 
 ## programmatic api
 
