@@ -25,6 +25,7 @@ drag and drop image dropzone with instant client preview and action overlay.
 | `no-replace`   | `noReplace`   | `boolean`         | `false`                              | no   | hides the replace button when true                   |
 | `no-delete`    | `noDelete`    | `boolean`         | `false`                              | no   | hides the delete button when true                    |
 | `fit`          | `fit`         | `string`          | `"contain"`                          | no   | object-fit CSS property (`contain`, `cover`, `fill`) |
+| `aspect-ratio` | `aspectRatio` | `string`          | `""`                                 | no   | CSS `aspect-ratio` value for the dropzone (defaults to `16 / 10`) |
 | `name`         | `name`        | `string`          | `""`                                 | no   | form payload field name                              |
 | `id`           | `id`          | `string`          | `""`                                 | no   | component id                                         |
 | `value`        | `value`       | `object`/`string` | `null`                               | yes  | `File` object or image URL string                    |
@@ -60,5 +61,5 @@ console.log(imgInput.value);
 ## behavior
 
 - provides drag and drop image selection with instant preview and action buttons to replace or remove images.
-- customize dropzone aspect ratio via `--d-image-aspect` (defaults to `16 / 10` on `.d-image-wrapper`).
+- customize dropzone aspect ratio via the `aspect-ratio` attribute (defaults to `16 / 10`).
 - automatically integrates with form submission and clears error states when an image is selected or dropped, or when `reset()` is called.

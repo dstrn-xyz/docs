@@ -25,6 +25,7 @@
 | `no-replace`   | `noReplace`   | `boolean`         | `false`                              | いいえ   | trueの場合に置換ボタンを非表示化                       |
 | `no-delete`    | `noDelete`    | `boolean`         | `false`                              | いいえ   | trueの場合に削除ボタンを非表示化                       |
 | `fit`          | `fit`         | `string`          | `"contain"`                          | いいえ   | object-fit CSSプロパティ（`contain`、`cover`、`fill`） |
+| `aspect-ratio` | `aspectRatio` | `string`          | `""`                                 | いいえ   | ドロップゾーンの`aspect-ratio` CSS値（デフォルトは`16 / 10`） |
 | `name`         | `name`        | `string`          | `""`                                 | いいえ   | フォームペイロードフィールド名                         |
 | `id`           | `id`          | `string`          | `""`                                 | いいえ   | コンポーネントID                                       |
 | `value`        | `value`       | `object`/`string` | `null`                               | はい     | `File`オブジェクトまたは画像URL文字列                  |
@@ -55,5 +56,5 @@ console.log(imgInput.value);
 ## 動作仕様
 
 - 即時プレビューと画像の置換や削除を行うアクションボタンを備えたドラッグアンドドロップ画像選択を提供します。
-- `--d-image-aspect`変数でドロップゾーンのアスペクト比をカスタマイズできます（`.d-image-wrapper`のデフォルトは`16 / 10`）。
+- `aspect-ratio`属性でドロップゾーンのアスペクト比をカスタマイズできます（デフォルトは`16 / 10`）。
 - フォーム送信と自動統合され、画像が選択またはドロップされたとき、および`reset()`呼び出し時にエラー状態をクリアします。
