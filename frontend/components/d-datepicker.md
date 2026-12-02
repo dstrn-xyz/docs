@@ -22,7 +22,7 @@ form associated date picker component combining `<d-popover>` and `<d-calendar>`
 | attribute           | property          | type      | default    | form | description                                                                         |
 | :------------------ | :---------------- | :-------- | :--------- | :--- | :---------------------------------------------------------------------------------- |
 | `name`              | `name`            | `string`  | `""`       | no   | form field name for FormData and native form submissions                            |
-| `value`             | `value`           | `string`  | `""`       | yes  | selected date value (`YYYY-MM-DD`, range `from,to`, or comma-separated list)        |
+| `value`             | `value`           | `string`  | `""`       | yes  | selected date value (`YYYY-MM-DD`, range `from,to`, or comma separated list)        |
 | `mode`              | `mode`            | `string`  | `"single"` | no   | selection mode (`"single"`, `"multiple"`, or `"range"`)                             |
 | `placeholder`       | `placeholder`     | `string`  | `""`       | no   | trigger placeholder when empty (defaults to localized `"pick a date"` or `"pick date range"`) |
 | `format`            | `format`          | `string`  | `""`       | no   | display text format (`"localized"` for formatted date, or empty for ISO)            |
