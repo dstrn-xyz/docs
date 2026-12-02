@@ -68,6 +68,7 @@
 | `orientation` | `orientation` | `string`  | `"horizontal"` | いいえ   | メニューのレイアウト方向（`"horizontal"`, `"vertical"`）                         |
 | `align`       | `align`       | `string`  | `"center"`     | いいえ   | アクティブトリガーに対するビューポートの整列（`"center"`, `"start"`, `"end"`）   |
 | `disabled`    | `disabled`    | `boolean` | `false`        | いいえ   | ナビゲーションの操作を無効化                                                     |
+| `haptic`      | `haptic`      | `string`  | `""`           | いいえ   | falseに設定すると配下コントロールの触覚バイブレーションを無効化                  |
 
 宣言的マークアップ属性：
 

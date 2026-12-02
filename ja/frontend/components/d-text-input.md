@@ -23,13 +23,13 @@
 | :------------- | :------------- | :-------- | :----------- | :------- | :-------------------------------------------------------------- |
 | `placeholder`  | `placeholder`  | `string`  | `""`         | いいえ   | プレースホルダー文字列                                          |
 | `icon`         | `icon`         | `string`  | `""`         | いいえ   | アイコンクラス名                                                |
-| `type`         | `type`         | `string`  | `"text"`     | いいえ   | 入力タイプ（`"text"`、`"password"`、`"search"`、`"number"`）    |
+| `type`         | `type`         | `string`  | `"text"`     | いいえ   | 入力タイプ（`"text"`、`"email"`、`"password"`、`"number"`、`"search"`、`"tel"`、`"url"`） |
 | `autocomplete` | `autocomplete` | `boolean` | `false`      | いいえ   | ブラウザー自動補完フラグ                                        |
 | `value`        | `value`        | `string`  | `""`         | はい     | 現在の入力文字列値                                              |
 | `name`         | `name`         | `string`  | `""`         | いいえ   | フォームフィールド名                                            |
 | `id`           | `id`           | `string`  | `""`         | いいえ   | コンポーネントID                                                |
 | `shortcut`     | `shortcut`     | `string`  | `""`         | いいえ   | グローバルキーボードショートカット（例: `"cmd+k"`、`"ctrl+f"`） |
-| `disabled`     | `disabled`     | `boolean` | `false`      | いいえ   | 入力を無効化                                                    |
+| `disabled`     | `disabled`     | `boolean` | `false`      | いいえ   | 入力を無効化しフォーム送信ペイロードから除外する                |
 | `readonly`     | `readonly`     | `boolean` | `false`      | いいえ   | 入力を読み取り専用モードに設定                                  |
 | `min`          | `min`          | `string`  | `""`         | いいえ   | 最小数値                                                        |
 | `max`          | `max`          | `string`  | `""`         | いいえ   | 最大数値                                                        |
@@ -65,3 +65,4 @@ input.blur();
 
 - OSをまたいでフィールドに自動フォーカスするグローバルキーボードショートカット（例: `cmd+k`）をサポートします。
 - `type="number"`設定時に増減ステッパーコントロールを表示します。
+- ユーザー入力やステッパー操作時にエラー状態を自動解除します。

@@ -18,12 +18,14 @@ ajax form container with automatic csrf token injection, client side validation,
 | :------------- | :------------ | :-------- | :------- | :--- | :----------------------------------------------------------------- |
 | `action`       | `action`      | `string`  | `""`     | no   | submission destination url                                         |
 | `method`       | `method`      | `string`  | `"POST"` | no   | http request method (`GET`, `POST`, `PUT`, `DELETE`)               |
-| `rules`        | `rules`       | `string`  | `""`     | no   | json string of client side validation rules                        |
-| `target`       | `target`      | `string`  | `""`     | no   | css selector of element to swap when server returns html           |
+| `rules`        | `rules`       | `string`  | `""`     | no   | json string of client side validation rules (plain object assignment in js serializes automatically) |
+| `target`       | `target`      | `string`  | `""`     | no   | comma separated css selectors of elements to swap when server returns html (defaults to resolved `dSPA.targets`) |
 | `navigate`     | `navigate`    | `boolean` | `false`  | no   | updates browser history and uses spa router when html is returned  |
-| `force-reload` | `forceReload` | `string`  | `""`     | no   | reload condition (`""`, `"true"`, `"all"`, `"success"`, `"error"`) |
+| `force-reload` | `forceReload` | `string`  | `null`   | no   | reload condition (`""`, `"true"`, `"all"`, `"success"`, `"error"`, `"false"`) |
 | `callback`     | `callback`    | `string`  | `""`     | no   | name of global window function executed after successful response  |
 | `haptic`       | `haptic`      | `string`  | `""`     | no   | disables tactile vibration when set to false                       |
+
+all configuration attributes are reflected as `dComponent` properties, and mutating `action` or `method` updates the wrapped `<form>` element automatically.
 
 <a name="programmatic-api-d-form"></a>
 
@@ -38,8 +40,8 @@ form.submit();
 // retrieve form data
 const formData = form.serialize();
 
-// display validation errors manually
-form.showErrors({ email: ['invalid address'] });
+// display validation errors manually (pass false as second arg to preserve existing errors)
+form.showErrors({ email: ['invalid address'] }, true);
 
 // clear active errors
 form.clearErrors();
@@ -56,18 +58,18 @@ form.setDisabled(true);
 | :----------- | :------------------- | :------ | :------------------------------------------------------- |
 | `d-submit`   | none                 | yes     | cancelable, dispatched before submission starts          |
 | `d-success`  | `object` or `string` | yes     | dispatched when request succeeds                         |
-| `d-error`    | `object`             | yes     | dispatched when request fails or validation errors occur |
+| `d-error`    | `object` or `string` | yes     | dispatched when request fails or validation errors occur |
 | `d-response` | `object` or `string` | yes     | dispatched on every completed response                   |
 
 <a name="behavior-d-form"></a>
 
 ## behavior
 
-- wraps or injects an internal form element and intercepts the submit event.
+- binds capture phase submit interception immediately on connection and wraps or injects the internal `<form>` element on mount (or synchronously via `mountSync()` if a submit button is clicked or activated before initial animation frame mount), preserving server rendered child controls.
 - injects `X-Requested-With: dSPAHttpRequest` and `X-CSRF-TOKEN` headers automatically.
-- disables all inputs, buttons, and form controls during in flight submission to prevent duplicate requests.
+- disables enabled inputs, buttons, and top-level form associated or interactive custom controls (such as `<d-hold-button>`, `<d-icon-button>`, `<d-calendar>`, `<d-menubar>`, and `<d-navmenu>`) during in flight submission (preserving previously disabled controls and letting composite controls manage their own inner elements) to prevent duplicate requests, and restores them if removed during submission.
 - evaluates client side rules if defined (prevents submission and injects inline field errors if validation fails).
-- delegates field errors to custom components (like d-text-input and d-otp) via their showError() method and triggers error haptic feedback on mobile.
+- delegates field errors to `static form = true` custom components or controls implementing `showError()` (marking and shaking all peers in a `<d-radiobutton>` group and rendering `.error-message` on the last peer), triggers error haptic feedback on mobile, and scopes `clearErrors()` cleanup to tracked errors, form controls, `.input-wrapper.error`, named `[error]` elements, and direct `.error-message` children.
 - for file uploads, sends `multipart/form-data` (for standard fields, sends `application/x-www-form-urlencoded`).
 
 <a name="response-lifecycle"></a>
@@ -76,11 +78,11 @@ form.setDisabled(true);
 
 | controller return                  | status / type                             | default behavior (no force-reload)                                                                                                   | behavior with force-reload                                                                    |
 | :--------------------------------- | :---------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| `return json({ data })`            | `200` (`application/json`)                | parses payload, dispatches `d-success` and `d-response`, executes `callback` if defined, leaves form on page without reload          | reloads page if set to `force-reload`, `all`, or `success` (ignored on `error`)               |
+| `return json({ data })`            | `200` (`application/json`)                | parses payload, dispatches `d-success` and `d-response`, executes `callback` if defined, reenables form controls without reload          | reloads page if set to `force-reload`, `all`, or `success` (ignored on `error`)               |
 | `return json({ redirect })`        | `200` (`application/json`)                | navigates via `dSPA.navigate(redirect)` without reload (executes full page redirect if `force: true` or `X-Redirect-Force` is set)   | navigates via spa router (or hard redirect if `force: true`)                                  |
-| `return json().withErrors(errors)` | `422` (`application/json`)                | marks inputs with `.error`, injects `.error-message` below fields (or `.error-banner` at top), dispatches `d-error` and `d-response` | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
-| `validate()` failure               | `422` (`application/json`)                | renders field validation errors inline, dispatches `d-error` and `d-response`, keeps form state intact                               | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
+| `return json().withErrors(errors)` | `422` (`application/json`)                | delegates to `showError()` on custom form components or marks native inputs with `.error` and `.error-message` (or `.error-banner` at top), dispatches `d-error` and `d-response`, reenables form controls | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
+| `validate()` failure               | `422` (`application/json`)                | renders field validation errors inline, dispatches `d-error` and `d-response`, keeps form state intact, reenables form controls        | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
 | `return abort(status, message)`    | `4xx` or `5xx` (`application/json`)       | displays `.error-banner` at top of form, dispatches `d-error` and `d-response`, reenables form inputs                                | reloads page if set to `force-reload`, `all`, or `error` (displays banner on `success`)       |
-| `return render(view, data)`        | `200` (`text/html`)                       | swaps returned markup into target selector (default `body`), runs scripts, dispatches `d-success` (updates url if `navigate` is set) | reloads page if set to `force-reload`, `all`, or `success` (proceeds with swap on `error`)    |
-| unexpected server error            | `500` (`text/html` or `application/json`) | renders full 500 error page via `document.write` for html (displays error banner for json)                                           | displays 500 error page for html (reloads page for json if set to `all` or `error`)           |
-| unexpected 404 error               | `404` (`text/html` or `application/json`) | swaps target with 404 error template for html (displays error banner for json)                                                       | reloads page if set to `all` or `error` (preserves view on `success`)                         |
+| `return render(view, data)`        | `200` (`text/html`)                       | swaps returned markup into resolved target selector (explicit `target` attribute, or across `dSPA.targets`, `#spa-container`, `main`, `body`), runs scripts, dispatches `d-success` (updates url if `navigate` is set) | reloads page if set to `force-reload`, `all`, or `success` (proceeds with swap on `error`)    |
+| unexpected server error            | `500` (`text/html` or `application/json`) | invokes `dSPA.onServerError` if defined or renders full 500 error page via `document.write` for html (displays error banner for json) | displays 500 error page for html (reloads page for json if set to `all` or `error`)           |
+| unexpected 404 error               | `404` (`text/html` or `application/json`) | swaps target with returned html markup (or displays error banner for json), dispatches `d-error`                                    | reloads page if set to `all` or `error` (preserves view on `success`)                         |

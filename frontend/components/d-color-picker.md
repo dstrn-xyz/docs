@@ -19,8 +19,11 @@ color picker featuring 2d saturation and brightness controls, hue slider, and al
 | `value`   | `value`  | `string`  | `"#d3ac5f"`      | yes  | current hex color value (supports 3, 4, 6, 8 digit hex) |
 | `name`    | `name`   | `string`  | `""`             | no   | input name attribute for form submission                |
 | `id`      | `id`     | `string`  | `""`             | no   | element identifier                                      |
-| `label`   | `label`  | `string`  | `"color picker"` | no   | header label displayed above the picker                 |
-| `opened`  | `opened` | `boolean` | `false`          | no   | whether the popup picker panel is initially open        |
+| `label`   | `label`  | `string`  | `null`           | no   | header label displayed above the picker (defaults to localized `"color picker"`) |
+| `opened`  | `opened`   | `boolean` | `false`          | no   | whether the popup picker panel is initially open        |
+| `disabled`| `disabled` | `boolean` | `false`          | no   | disables interaction and omits the field from form payloads |
+| `error`   | `error`    | `string`  | `""`             | no   | validation error message                                |
+| `haptic`  | `haptic` | `string`  | `""`             | no   | disables tactile vibration when set to false            |
 
 ## programmatic api
 
@@ -31,6 +34,10 @@ const picker = select('d-color-picker');
 picker.open();
 picker.close();
 picker.toggle();
+
+picker.error = 'invalid color selection';
+picker.showError('invalid color selection');
+picker.clearError();
 
 // programmatically set hex color
 picker.setHex('#ef4444');
@@ -44,8 +51,8 @@ console.log(picker.h, picker.s, picker.b, picker.a); // hsb and alpha values
 
 | event    | detail     | bubbles | description                                              |
 | :------- | :--------- | :------ | :------------------------------------------------------- |
-| `change` | hex string | yes     | dispatched when color changes via drag, input, or setHex |
-| `input`  | hex string | yes     | dispatched continuously during dragging                  |
+| `change` | hex string | yes     | dispatched when color is committed (pointer release, valid input, reset, or setHex) |
+| `input`  | hex string | yes     | dispatched via requestAnimationFrame while dragging                                |
 
 ## behavior
 
@@ -53,4 +60,4 @@ console.log(picker.h, picker.s, picker.b, picker.a); // hsb and alpha values
 - mounts its floating picker panel through an internal `d-popover` top layer, flips automatically near viewport edges, stays aligned on scroll, and closes on outside click or `Escape`.
 - supports dragging even outside the component bounds.
 - automatically redraws on element resize and renders sharply on high resolution displays.
-- clicking the reset icon restores the initial color value.
+- clicking the reset icon restores the initial color value, and user dragging, valid hex input, or reset clears active errors.

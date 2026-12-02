@@ -21,13 +21,16 @@
 
 | 属性 | プロパティ | 型 | デフォルト | フォーム | 説明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `name` | `name` | string | `""` | いいえ | フォームフィールド名 |
-| `value` | `value` | string | `"{}"` | はい | 回答データのjsonシリアライズ文字列（フォーム連動） |
-| `current-step` | `currentStep` | number | `0` | いいえ | 現在のアクティブステップ番号 |
-| `auto-advance` | `autoAdvance` | boolean | `false` | いいえ | 単一選択肢クリック時に自動進行するかどうか |
-| `show-progress` | `showProgress` | boolean | `true` | いいえ | 上部進捗バーの表示 |
-| `show-shortcuts` | `showShortcuts` | boolean | `true` | いいえ | 選択肢の数字キーバッジ表示 |
-| `questions` | `questions` | string | `""` | いいえ | 子要素の代わりにjson文字列でステップを定義 |
+| `name` | `name` | `string` | `""` | いいえ | フォームフィールド名 |
+| `value` | `value` | `string` | `"{}"` | はい | 回答データのjsonシリアライズ文字列（フォーム連動） |
+| `current-step` | `currentStep` | `number` | `0` | いいえ | 現在のアクティブステップ番号 |
+| `auto-advance` | `autoAdvance` | `boolean` | `false` | いいえ | 単一選択肢クリック時に自動進行するかどうか |
+| `show-progress` | `showProgress` | `boolean` | `true` | いいえ | 上部進捗バーの表示 |
+| `show-shortcuts` | `showShortcuts` | `boolean` | `true` | いいえ | 選択肢の数字キーバッジ表示 |
+| `questions` | `questions` | `string` | `""` | いいえ | 子要素の代わりにjson文字列でステップを定義 |
+| `disabled` | `disabled` | `boolean` | `false` | いいえ | 操作と入力を無効化しフォーム送信ペイロードから除外する |
+| `error` | `error` | `string` | `""` | いいえ | バリデーションエラーメッセージ |
+| `haptic` | `haptic` | `string` | `""` | いいえ | falseに設定すると触覚バイブレーションを無効化 |
 
 <a name="プログラム用apid-questionnaire"></a>
 ## プログラム用api（d-questionnaire）
@@ -41,6 +44,10 @@ qn.prev();             // 前のステップへ戻る
 qn.skip();             // 任意項目のステップをスキップ
 qn.goTo(1);            // 指定のステップインデックスへ移動
 qn.reset();            // 回答をクリアして初期ステップへ戻す
+
+qn.error = 'please select an option';
+qn.showError('please select an option');
+qn.clearError();
 
 // 回答データ取得と設定
 const ans = qn.answers;              // 収集された回答オブジェクトのコピー
@@ -61,4 +68,4 @@ qn.setAnswer('role', 'dev');        // プログラムから回答を設定
 
 - キーボード操作に対応（数字キー`1`〜`9`で該当選択肢を選択、`Enter`で次へ、`Backspace`または`ArrowLeft`で戻る）。
 - 必須ステップ未回答時はシェイクアニメーションを実行して進行を防止。
-- 回答はjson文字列として自動更新され、`<form>`や`<d-form>`の送信データに含まれます。
+- 回答はjson文字列として自動更新され、`<form>`や`<d-form>`の送信データに含まれ、回答の更新・選択肢クリック・`reset()`時にエラー状態を自動解除します。

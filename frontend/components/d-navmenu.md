@@ -68,6 +68,7 @@ horizontal website navigation menu featuring a tooltips, shared morphing viewpor
 | `orientation` | `orientation` | `string`  | `"horizontal"` | no   | menu layout orientation (`"horizontal"`, `"vertical"`)                         |
 | `align`       | `align`       | `string`  | `"center"`     | no   | viewport alignment relative to active trigger (`"center"`, `"start"`, `"end"`) |
 | `disabled`    | `disabled`    | `boolean` | `false`        | no   | disables navigation interaction                                                |
+| `haptic`      | `haptic`      | `string`  | `""`           | no   | disables tactile vibration for descendant controls when set to false           |
 
 declarative markup attributes:
 

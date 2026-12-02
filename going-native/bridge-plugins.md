@@ -475,10 +475,10 @@ window.haptic('error', inputElement);
 
 bundled framework components automatically trigger haptics on mobile devices:
 
-- `d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`: `selection`
+- `d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`, `d-icon-button`: `selection`
 - `d-hold-button`: `impact` on completion
-- `d-otp`: `selection` on typing and completion, `error` on `showError()` calls
-- `d-text-input`, `d-form`: `error` on validation errors
+- `d-otp`: `selection` on typing and completion
+- `d-form` and all `static form = true` components (`d-text-input`, `d-otp`, `d-combobox`, `d-datepicker`, `d-color-picker`, `d-file-input`, `d-image-input`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-toggle`, `d-key`, `d-questionnaire`): `error` on validation errors, `showError()` calls, or post mount `error` property and `error` attribute updates (initial `error` attributes on mount do not fire haptics)
 
 to disable haptics on an individual component or a whole form, add `haptic="false"`:
 

@@ -1,6 +1,6 @@
 # d-otp
 
-form associated one time password and verification code input handled by a single native input for  SMS autofill, paste sanitization, keyboard editing, and segmented slot groups.
+form associated one time password and verification code input handled by a single native input for SMS autofill, paste sanitization, keyboard editing, and segmented slot groups.
 
 ```html
 <d-otp length="6" separator="3" name="code"></d-otp>
@@ -52,4 +52,4 @@ otp.clear();
 ## behavior
 
 - uses a single underlying `<input autocomplete="one-time-code">` so mobile autofill, clipboard paste (automatically stripping separators or non matching characters), and backspace work normally.
-- features pop animations on entered characters, a blinking caret on empty active slots, clean border color transitions without glow, a shake animation with showError(), and automatic error clearance when typing resumes.
+- features pop animations on entered characters, a blinking caret on empty active slots, clean border color transitions without glow, a shake animation when setting `error` or calling `showError()` (also toggling `invalid`), and automatic error/invalid clearance when typing resumes or `clear()`/`clearError()` is called.

@@ -32,6 +32,8 @@ dframework には、フロントエンドバンドルに自動コンパイルさ
 - [`d-image-input`](./components/d-image-input.md): プレビューとアスペクト比固定に対応した画像アップロード入力。
 - [`d-slider`](./components/d-slider.md): ツールチップバブルとステップスナップを備えた数値スライダー。
 - [`d-otp`](./components/d-otp.md): 自動フォーカス移動とクリップボード貼り付けに対応したワンタイム認証コード入力。
+- [`d-key`](./components/d-key.md): キーボードショートカットバッジおよび編集可能なショートカット入力。
+- [`d-questionnaire`](./components/d-questionnaire.md): フォーム検証を備えた複数ステップ対話ウィザード。
 - [`d-form`](./components/d-form.md): 自動エラー処理と読み込み状態管理を備えたリアクティブajaxフォーム。
 
 ### オーバーレイとフィードバック
@@ -49,7 +51,6 @@ dframework には、フロントエンドバンドルに自動コンパイルさ
 - [`d-skeleton`](./components/d-skeleton.md): カスタム寸法に対応したコンテンツ読み込みプレースホルダー。
 - [`d-progress`](./components/d-progress.md): 確定および不確定モードに対応した進捗インジケーター。
 - [`d-virtual-list`](./components/d-virtual-list.md): 大規模データセット向けの高パフォーマンス仮想スクローラー。
-- [`d-key`](./components/d-key.md): OS別キーボードシンボル自動変換に対応したショートカットバッジ。
 - [`d-loader`](./components/d-loader.md): 非同期状態を示すスピナーおよびパルスアニメーションローダー。
 
 ### アクションとコントロール
@@ -58,7 +59,6 @@ dframework には、フロントエンドバンドルに自動コンパイルさ
 - [`d-hold-button`](./components/d-hold-button.md): 円形プログレスリングによる長押し確認ボタン。
 - [`d-icon-button`](./components/d-icon-button.md): アイコンフォントに最適化された正方形アクセシブルボタン。
 - [`d-morph`](./components/d-morph.md): 要素間のスムーズな形状変化を実現するモーフィングコンテナ。
-- [`d-questionnaire`](./components/d-questionnaire.md): フォーム検証を備えた複数ステップ対話ウィザード。
 
 ## 組み込みコンポーネントのオーバーライド
 
@@ -151,7 +151,7 @@ dComponent.define(dCounter);
 dComponent.define(dCounter);
 ```
 
-- 型変換（`number`、`boolean`、`string`、`object`、`array`）を伴うゲッターおよびセッタープロパティをプロトタイプ上に自動定義します。
+- 型変換（`number`、`boolean`、`string`、`object`、`array`）およびオプションのプロパティ設定フック（`syncAttr`、`omitEmpty`、`formOmitEmpty`、`skipRender`、`normalize`、`onSet`。属性への反映は`syncAttr: true`によるオプトインであり、宣言された`id`は`Element.prototype.id`へ委譲され、宣言された`name`プロパティはデフォルトで`syncAttr: true`になり、マウント後の`syncAttr: true`代入は即座に属性へ反映されます。`onSet(newVal, oldVal)`を設定したプロパティではマウント後の更新時に`onPropChanged(name, oldVal, newVal)`の代わりに`onSet`が呼ばれ、`error.onSet`は初期値が空でない初回マウント時・更新時・繰り返しの`showError()`呼び出し時に組み込みエラーハンドラーの後に実行され、`error.onClear`はエラー状態が存在する`clearError()`時に実行されます）を伴うゲッターおよびセッタープロパティをプロトタイプ上に自動定義します。
 - 監視対象属性をプロパティセッターにバインドします。
 - `Class.tag`を使用して`customElements.define`に登録します。
 
@@ -173,7 +173,7 @@ dComponent.define(dCounter);
 | `destroy()`                     | 切断時                    | 要素がDOMから削除されたときに呼び出される破棄フック |
 
 > [!NOTE]
-> `mount()`の初期化は初回DOM接続時に`requestAnimationFrame`を介してバッチ処理されます。これによりライトDOM内で解析されたすべての子ノードが`mount()`実行前に存在し利用可能であることが保証されます。プログラムから動的に子カスタム要素を生成した場合や、生成直後に即座に同期初期化が必要な場合は、`element.mountSync()`または`dComponent.mountSync(element)`を呼び出します。テンプレートコンポーネントの場合テンプレートマークアップは定義時に事前解析されキャッシュされた`cloneNode(true)`を介して適用されます。その後のプロパティおよびステートの更新は静的な3フェーズマイクロタスクフラッシュにバッチ処理されます。
+> `mount()`の初期化は初回DOM接続時に`requestAnimationFrame`を介してバッチ処理されます。これによりライトDOM内で解析されたすべての子ノードが`mount()`実行前に存在し利用可能であることが保証されます。プログラムから動的に子カスタム要素を生成した場合や、生成直後に即座に同期初期化が必要な場合は、`element.mountSync()`または`dComponent.mountSync(element)`を呼び出します。`template()`が返すHTML文字列はマウント時に`dComponent.fragment()`で構築・キャッシュされ、再利用可能なマークアップにも同じく利用できます。その後のプロパティおよびステートの更新は静的な3フェーズマイクロタスクフラッシュにバッチ処理されます。
 
 <a name="フラグメントキャッシュと一括マウント"></a>
 
@@ -202,7 +202,7 @@ this.setChildren('<div class="card"><span class="title"></span></div>');
 
 プロパティの変更とステートの変更はすべてのアクティブコンポーネントにわたって自動的にまとめられ、静的な3フェーズマイクロタスクフラッシュに統合されます:
 
-1. **フェーズ1（属性同期）:** 変更されたプロパティの監視対象HTML属性を同期します。
+1. **フェーズ1（属性同期）:** `syncAttr: true`を持つプロパティについてアップグレード前にキューされた属性同期をフラッシュします（マウント後の`syncAttr: true`代入は代入時に同期反映されます）。
 2. **フェーズ2（レンダリング）:** 一時的なレンダーリスナーをクリアし更新されたコンポーネントごとに`render()`を一度実行します。
 3. **フェーズ3（エフェクトとフォーム同期）:** リアクティブエフェクトを再評価しrefsキャッシュを無効化しフォーム内部を同期して集約されたdebugbarイベントを送出します。
 
@@ -296,15 +296,16 @@ console.log(this.form);
 
 単一の値、ファイルインスタンス（`File`）、ファイル配列（`File[]`）、および複数のフォームプロパティを自動的にサポートします。
 
-独自のフォーム送信ロジック（未チェック状態のチェックボックスやラジオボタンの除外、無効化時の値のクリアなど）を実装する場合は、`syncForm()`をオーバーライドします:
+`static form = true`を設定したコンポーネントには、`disabled`、`error`、および`haptic`プロパティ・属性（`disabled`がtrueの場合はデフォルトの`syncForm()`が値を除外）と`showError(message, triggerHaptic = true)`、`clearError()`メソッドが自動的に付与され、ホスト要素への`.error`・`.invalid`・`.shaking`クラスの適用、`.error-message`要素の管理、エラーハプティクスの発火が行われます（`error`の変更に対して`onPropChanged`は呼び出されず、カスタムの`error.onSet`フックは初期値が空でない初回マウント時・更新時・同一メッセージでの`showError()`再呼び出し時のすべてで組み込みハンドラーの後に実行され、`error.onClear`フックはエラー状態が有効な`clearError()`時に実行されます）。またすべての`dComponent`インスタンスで`shake()`、`resolveLocale()`、`isMounted`ゲッター（および静的プロパティ・ヘルパー`dComponent.instances`、`dComponent.isMac`、`dComponent.escapeSelector(value)`、`dComponent.triggerHaptic(type, target = null)`、`dComponent.isFileValue(value)`、`dComponent.isSafeHref(href)`、`dComponent.sanitizeLinks(root)`）を利用でき、`setChildren()`は再レンダリング時にも`dComponent`が管理する`.error-message`要素を自動的に保持します（生の`replaceChildren()`では保持されません）。同じ`name`を共有するラジオ風コンポーネントでは`static groupError = true`を設定すると、`<d-form>`がすべての項目をエラー表示およびシェイクし最後の項目に`.error-message`を配置します。`<d-hold-button>`、`<d-icon-button>`、`<d-calendar>`、`<d-menubar>`、`<d-navmenu>`のようなフォーム値を持たない対話型コントロールには`static interactive = true`を設定すると、`disabled`と`haptic`が付与され`<d-form>`送信時に内部要素へ干渉せずホスト要素ごと無効化されます。無効化可否を動的に制御したいコントロールでは`static canDisable(el)`を定義でき（例として`<d-key>`は`editable`時のみ無効化）、カスタムコンテナ実装では`dComponent.hasErrorState(el)`、`dComponent.walkFormControls(scope, callback, extraTags)`、`dComponent.setControlDisabled(el, disabled)`、`dComponent.canDisableControl(el)`を利用できます。
+
+独自のフォーム送信ロジック（未チェック状態のチェックボックスやラジオボタンの除外、無効化時の値のクリアなど）を実装する場合は、`syncForm()`をオーバーライドして`this.setFormValue(value)`を呼び出します:
 
 ```javascript
 syncForm() {
-  if (!this._internals) return;
   if (this.checked && !this.disabled) {
-    this._internals.setFormValue(this.value || 'on');
+    this.setFormValue(this.value || 'on');
   } else {
-    this._internals.setFormValue(null);
+    this.setFormValue(null);
   }
 }
 ```

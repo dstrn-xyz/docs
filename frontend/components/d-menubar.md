@@ -56,6 +56,7 @@ desktop style menu bar with top level triggers, instant hover switching in activ
 | :--------- | :--------- | :-------- | :------ | :--- | :------------------------------------------------------------------------- |
 | `items`    | `items`    | `array`   | `null`  | no   | structured menu definition array (alternative to declarative child markup) |
 | `disabled` | `disabled` | `boolean` | `false` | no   | disables menubar interaction                                               |
+| `haptic`   | `haptic`   | `string`  | `""`    | no   | disables tactile vibration for descendant controls when set to false       |
 
 declarative markup attributes:
 

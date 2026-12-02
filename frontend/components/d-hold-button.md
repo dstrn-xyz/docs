@@ -44,5 +44,5 @@ holdBtn.disabled = true;
 ## behavior
 
 - requires continuous press for the configured duration before triggering the click action.
-- releasing before completion cancels the action and resets visual progress.
-- automatically submits the surrounding form when configured with `type="submit"`.
+- releasing before completion or disabling mid hold cancels the action and resets visual progress.
+- automatically submits the surrounding form when configured with `type="submit"`, and disables alongside parent `d-form` or `d-buttongroup` disabled states.

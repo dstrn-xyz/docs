@@ -167,6 +167,8 @@ dSPA.navigate('/home', {
 - `transitions`: トランジションフック関数を含むオブジェクト
 - `addToHistory`: boolean、新しい履歴エントリを追加するかどうか（デフォルトは`true`）
 
+`dSPA`ではさらに低レベルな統合・制御用APIとして、`dSPA.swap(doc, url, options)`、`dSPA.follow(element, event)`、`dSPA.executeScripts(container, url)`、`dSPA.cleanupDeep(node)`、`dSPA.createScope(name)`、`dSPA.getDefaultTargets()`、`dSPA.pushHistory(url)`、`dSPA.markSubmitSuccess()`、およびサーバーエラーフック`dSPA.onServerError(html, url, options)`も公開しています。
+
 <a name="差し替えモード"></a>
 
 ## 差し替えモード
@@ -243,7 +245,7 @@ dSPA.navigate('/' + tab.dataset.tab, {
 - `afterSwap(rootNode, meta)`: 差し替えが完了しスクリプトが実行された後に一度発火し新しいルートコンテンツ要素を受け取ります
 - `afterSwapTarget(newNode, meta)`: 特定のターゲットが差し替えられた後にターゲットセレクターごとに一度発火します
 
-フックがプロミスを返した場合、ルーターはライフサイクルを続行する前にそれを直接awaitします。`dSPA.navigate()`に渡されたナビゲーションごとのトランジションはそのナビゲーションにおいてグローバルの`dSPA.transitions`を上書きします。
+フックがプロミスを返した場合、ルーターはライフサイクルを続行する前にそれを直接awaitします。`dSPA.navigate()`に渡されたナビゲーションごとのトランジションはそのナビゲーションにおいてグローバルの`dSPA.transitions`を上書きします。明示的な`target`または`targets`オプションが指定されていない場合、フェッチ前のフックは現在ページに存在する候補セレクターに対して解決され、取得したレスポンスで別のフォールバックターゲット（`body`など）へ解決された場合は差し替え前にそのフォールバックターゲットに対しても`beforeSwap`系フックとトランジション待機が実行されます。
 
 <a name="フォーム"></a>
 
@@ -282,7 +284,7 @@ dSPA.navigate('/' + tab.dataset.tab, {
 
 利用可能なクライアント側ルールは以下のとおりです: `required`、`string`、`number`、`integer`、`boolean`、`array`、`email`、`min:value`、`max:value`、`in:a,b,c`、`not_in:a,b,c`、`nullable`。
 
-バリデーションが失敗するとフォームは最も近い`.input-wrapper`先祖（または入力自体）に`error`クラスを追加し直下に`error-message`要素を挿入します。エラーは次回の送信試行時に自動的にクリアされます。
+バリデーションが失敗すると、フォームは`static form = true`のカスタムコンポーネントに対しては`showError()`を通じてエラーを委譲し（`<d-radiobutton>`グループでは全項目をエラー表示・シェイクして最後の項目に`.error-message`を配置）、ネイティブ入力要素の場合は最も近い`.input-wrapper`先祖（または入力自体）に`error`クラスを追加して直下に`error-message`要素を挿入します。エラーは次回の送信試行時に自動的にクリアされます。
 
 <a name="jsonレスポンス"></a>
 
@@ -298,7 +300,7 @@ dSPA.navigate('/' + tab.dataset.tab, {
 
 ### htmlレスポンス
 
-サーバーがHTMLで応答した場合、フォームはその対象要素のコンテンツをレスポンスで置き換えます。対象のデフォルトは`body`ですが`target`属性を使用して上書きできます。
+サーバーがHTMLで応答した場合、フォームはその対象要素のコンテンツをレスポンスで置き換えます。`target`属性を省略した場合は`dSPA.targets`（既定は`#spa-container`、`main`、`body`）から双方のページに一致する最初のセレクターを解決し（`dSPA.targets`が空の場合は`body`にフォールバック）、`target`属性で上書きすることもできます。
 
 ```html
 <d-form action="/search" method="GET" target="#results">
@@ -333,7 +335,7 @@ dSPA.navigate('/' + tab.dataset.tab, {
 <d-form action="/save" method="POST" force-reload="error">
 ```
 
-有効な値は`true`（または同等である空文字列）、`all`、`success`、`error`です。
+有効な値は`true`（または同等である空文字列）、`all`、`success`、`error`、`false`です。
 
 <a name="コントローラーレスポンスのライフサイクル"></a>
 
@@ -343,14 +345,14 @@ dSPA.navigate('/' + tab.dataset.tab, {
 
 | コントローラーの戻り値 | ステータス / タイプ | デフォルトの動作（force-reloadなし） | force-reload指定時の動作 |
 | :--------------------------------- | :---------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| `return json({ data })` | `200` (`application/json`) | ペイロードを解析し`d-success`と`d-response`を送出、`callback`が定義されている場合は実行、ページリロードなしでフォームを画面に残す | `force-reload`、`all`、または`success`が設定されている場合はページをリロード（`error`指定時は無視） |
+| `return json({ data })` | `200` (`application/json`) | ペイロードを解析し`d-success`と`d-response`を送出、`callback`が定義されている場合は実行、リロードなしでフォームコントロールを再度有効化 | `force-reload`、`all`、または`success`が設定されている場合はページをリロード（`error`指定時は無視） |
 | `return json({ redirect })` | `200` (`application/json`) | リロードなしで`dSPA.navigate(redirect)`を通じて遷移（`force: true`または`X-Redirect-Force`が設定されている場合は完全なページリダイレクトを実行） | SPAルーター経由で遷移（`force: true`の場合はハードリダイレクト） |
-| `return json().withErrors(errors)` | `422` (`application/json`) | 入力欄に`.error`を付与しフィールド直下に`.error-message`（または上部に`.error-banner`）を注入、`d-error`と`d-response`を送出 | `force-reload`、`all`、または`error`が設定されている場合はページをリロード（`success`指定時はインラインエラーを保持） |
-| `validate()` 失敗 | `422` (`application/json`) | フィールドバリデーションエラーをインラインでレンダリング、`d-error`と`d-response`を送出、フォーム状態を維持 | `force-reload`、`all`、または`error`が設定されている場合はページをリロード（`success`指定時はインラインエラーを保持） |
+| `return json().withErrors(errors)` | `422` (`application/json`) | カスタムフォームコンポーネントへは`showError()`を委譲しネイティブ入力欄には`.error`と`.error-message`（または上部に`.error-banner`）を付与、`d-error`と`d-response`を送出し、フォームコントロールを再度有効化 | `force-reload`、`all`、または`error`が設定されている場合はページをリロード（`success`指定時はインラインエラーを保持） |
+| `validate()` 失敗 | `422` (`application/json`) | フィールドバリデーションエラーをインラインでレンダリング、`d-error`と`d-response`を送出し、フォーム状態を維持したままコントロールを再度有効化 | `force-reload`、`all`、または`error`が設定されている場合はページをリロード（`success`指定時はインラインエラーを保持） |
 | `return abort(status, message)` | `4xx`または`5xx` (`application/json`) | フォーム上部に`.error-banner`を表示、`d-error`と`d-response`を送出、フォーム入力を再度有効化 | `force-reload`、`all`、または`error`が設定されている場合はページをリロード（`success`指定時はバナーを表示） |
-| `return render(view, data)` | `200` (`text/html`) | 返却されたマークアップを対象セレクター（デフォルトは`body`）に差し替え、スクリプトを実行、`d-success`を送出（`navigate`設定時はURLを更新） | `force-reload`、`all`、または`success`が設定されている場合はページをリロード（`error`指定時は差し替えを実行） |
-| 予期しないサーバーエラー | `500` (`text/html`または`application/json`) | HTMLの場合は`document.write`を通じて完全な500エラーページをレンダリング（JSONの場合はエラーバナーを表示） | HTMLの場合は500エラーページを表示（JSONの場合は`all`または`error`設定時にページをリロード） |
-| 予期しない404エラー | `404` (`text/html`または`application/json`) | HTMLの場合は対象を404エラーテンプレートに差し替え（JSONの場合はエラーバナーを表示） | `all`または`error`が設定されている場合はページをリロード（`success`指定時はビューを保持） |
+| `return render(view, data)` | `200` (`text/html`) | 返却されたマークアップを対象セレクター（明示的な`target`属性、または`dSPA.targets`、既定の`#spa-container`、`main`、`body`から解決）に差し替え、スクリプトを実行、`d-success`を送出（`navigate`設定時はURLを更新） | `force-reload`、`all`、または`success`が設定されている場合はページをリロード（`error`指定時は差し替えを実行） |
+| 予期しないサーバーエラー | `500` (`text/html`または`application/json`) | HTMLの場合は`dSPA.onServerError`（設定時）または`document.write`を通じて完全な500エラーページをレンダリング（JSONの場合はエラーバナーを表示） | HTMLの場合は500エラーページを表示（JSONの場合は`all`または`error`設定時にページをリロード） |
+| 予期しない404エラー | `404` (`text/html`または`application/json`) | HTMLの場合は返却されたHTMLマークアップを対象に差し替え（JSONの場合はエラーバナーを表示）し`d-error`を送出 | `all`または`error`が設定されている場合はページをリロード（`success`指定時はビューを保持） |
 
 <a name="コールバック"></a>
 

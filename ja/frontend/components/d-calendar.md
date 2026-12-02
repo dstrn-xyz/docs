@@ -57,7 +57,7 @@ cal.selectedDates; // 複数選択時のDate配列
 | イベント       | ペイロード                            | バブリング | 説明                               |
 | :------------- | :------------------------------------ | :--------- | :--------------------------------- |
 | `select`       | `{ value, date }`                     | はい       | いずれかの日付がクリックされたとき |
-| `change`       | `{ value, date }`（単一）、`{ value, from, to }`（範囲）、または`{ value, dates }`（複数） | はい       | 選択状態が更新されたとき           |
+| `change`       | `{ value, date }`（単一）、`{ value, from, to, fromDate, toDate }`（範囲）、または`{ value, dates }`（複数） | はい       | 選択状態が更新されたとき           |
 | `month-change` | `{ year, month, monthString, value }` | はい       | 新しい月にナビゲーションされたとき |
 
 <a name="動作仕様d-calendar"></a>
@@ -68,4 +68,4 @@ cal.selectedDates; // 複数選択時のDate配列
 - 範囲選択モードでは、開始日と終了日をドラッグまたはクリックすることで、開始・中間・終了が連結したシームレスなトラックとして描画されます。
 - 曜日はIntl.DateTimeFormatに基づきローカライズされたコンパクトな2文字表記で均等配置されます。
 - フルキーボード操作に対応（`ArrowLeft` / `ArrowRight`で1日移動、`ArrowUp` / `ArrowDown`で1週間移動、`PageUp` / `PageDown`で月移動、`Enter` / `Space`で選択）。
-- `min`および`max`の境界外の日付は自動的に非活性化され、選択不可となります。
+- `min`および`max`の境界外の日付は自動的に非活性化されて選択不可となり、親の`d-form`や`d-buttongroup`の無効化にも連動します。

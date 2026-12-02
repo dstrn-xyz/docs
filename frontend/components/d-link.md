@@ -19,15 +19,22 @@ client side navigation link component and directive that intercepts clicks, fetc
 | `href`            | `href`           | `string`  | `""`      | no   | target destination url                                                 |
 | `target`          | `target`         | `string`  | `""`      | no   | comma separated css selectors of elements to swap in current page      |
 | `src`             | `src`            | `string`  | `""`      | no   | comma separated css selectors of elements to extract from fetched page |
-| `mode`            | `mode`           | `string`  | `"inner"` | no   | content swap mode (`"inner"`, `"outer"`, `"append"`, `"prepend"`)      |
+| `mode`            | `mode`           | `string`  | `""`      | no   | content swap mode (`"inner"`, `"outer"`, `"append"`, `"prepend"`, defaults to `"inner"`) |
 | `preserve-scroll` | `preserveScroll` | `boolean` | `false`   | no   | preserves window scroll position across navigation                     |
-| `d-full-reload`   | `dFullReload`    | `boolean` | `false`   | no   | bypasses client side router and triggers standard browser reload       |
+| `d-full-reload`   | `fullReload`     | `boolean` | `false`   | no   | bypasses client side router and triggers standard browser reload       |
+| `d-nav-url`       | none             | `string`  | `""`      | no   | route prefix or url path to match for active link styling (defaults to `href`) |
+| `d-nav-active`    | none             | `string`  | `""`      | no   | space separated css classes toggled when the current route matches     |
+| `d-nav-exact`     | none             | `boolean` | `false`   | no   | requires an exact path match instead of prefix matching                |
 
 <a name="programmatic-api-d-link"></a>
 
 ## programmatic api
 
 ```javascript
+// trigger navigation from the d-link element
+const link = select('d-link');
+link.navigate();
+
 // navigate programmatically using dSPA
 await dSPA.navigate('/dashboard', {
   targets: ['#content'],
@@ -40,7 +47,6 @@ await dSPA.navigate('/dashboard', {
 
 ## behavior
 
-- intercepts click events on `<d-link>` elements and `<a d-link>` anchors.
-- ignores clicks with modifier keys (cmd, ctrl, shift, alt), target `_blank`, hash links, or external protocol urls (mailto, tel, javascript).
-- validates same origin before initiating fetch requests.
+- intercepts same origin clicks on `<d-link>` elements and `<a d-link>` anchors to perform async dom swaps without full page reloads.
+- ignores unsafe pseudo protocols (`javascript`, `data`, `vbscript`); for `<a d-link>`, skips modifier keys, `_blank`, hash links, `mailto`/`tel`, and cross origin URLs so native anchor navigation runs, while `<d-link>` falls back to `window.open` or standard browser navigation for those cases.
 - falls back to full browser navigation if network fetch fails.

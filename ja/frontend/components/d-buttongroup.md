@@ -33,7 +33,7 @@
 | 属性          | プロパティ    | 型        | デフォルト値   | フォーム | 説明                                                           |
 | :------------ | :------------ | :-------- | :------------- | :------- | :------------------------------------------------------------- |
 | `orientation` | `orientation` | `string`  | `"horizontal"` | いいえ   | 配置方向（`"horizontal"`または`"vertical"`）                   |
-| `disabled`    | `disabled`    | `boolean` | `false`        | いいえ   | グループ内の全コントロールを一括無効化（既存の無効状態は保持） |
+| `disabled`    | `disabled`    | `boolean` | `false`        | いいえ   | グループ内の対話型およびフォームコンポーネントを一括無効化（編集不可の`d-key`は除外し既存の無効状態は保持） |
 | `dividers`    | `dividers`    | `boolean` | `false`        | いいえ   | 隣接する塗りつぶしボタン間に区切り線を自動表示                 |
 
 <a name="動作仕様d-buttongroup"></a>
@@ -41,4 +41,5 @@
 
 - 重複ボーダーを自動統合し、論理角丸プロパティによってRTL環境でも正しく外周角丸を適用します。
 - ネストされた`<d-buttongroup>`を自動検出し、グループ同士を結合せず適切な間隔のツールバーとして配置します。
-- `<d-popover>`、`<d-tooltip>`、`<d-text-input>`、`<d-combobox>`、`.d-btngroup-text`、`.d-btngroup-sep`および`<hr>`区切り線とシームレスに組み合わせられます。
+- `disabled`設定時はグループ内のフォーム・対話型コントロールを一括無効化します（`<d-tooltip>`トリガーも対象に含み、編集不可の`<d-key>`は除外して既存の無効状態は保持します）。
+- `<d-popover>`、`<d-tooltip>`、`<d-icon-button>`（`size`によるスケーリングと上下中央配置を維持）、`<d-hold-button>`、`<d-text-input>`、`<d-combobox>`、`<d-datepicker>`、`<d-toggle>`、`<d-key editable>`、`.d-btngroup-text`、`.d-btngroup-sep`および`<hr>`区切り線とシームレスに組み合わせられます。

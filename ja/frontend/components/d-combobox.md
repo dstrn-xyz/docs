@@ -29,10 +29,13 @@
 | `allow-search` | `allowSearch`  | `boolean` | `false`        | いいえ   | リアルタイム検索フィルタリング入力を有効化                                                 |
 | `allow-input`  | `allowInput`   | `boolean` | `false`        | いいえ   | 入力とプラスボタンによるカスタム選択肢の追加を許可                                         |
 | `horizontal`   | `isHorizontal` | `boolean` | `false`        | いいえ   | 選択肢のレイアウトを垂直リストから水平チップに切り替え                                     |
-| `empty-text`   | `emptyText`    | `string`  | `"no results"` | いいえ   | 一致する選択肢がない場合に表示されるカスタム空状態メッセージ                               |
+| `empty-text`   | `emptyText`    | `string`  | `null`         | いいえ   | 一致する選択肢がない場合に表示されるカスタム空状態メッセージ（未指定時は`"結果が見つかりません"`、英語環境では`"no results"`） |
 | `name`         | `name`         | `string`  | `""`           | いいえ   | フォームフィールド名                                                                       |
 | `id`           | `id`           | `string`  | `""`           | いいえ   | コンポーネントID                                                                           |
-| `options`      | `options`      | `array`   | `[]`           | いいえ   | `{value, text, content, html}`オブジェクトの配列（リッチコンテンツには`html: true`を設定） |
+| `options`      | `options`      | `array`   | `[]`           | いいえ   | 文字列または`{value, text, content, nodes, html}`オブジェクトの配列（リッチコンテンツには`html: true`を設定） |
+| `disabled`     | `disabled`     | `boolean` | `false`        | いいえ   | 操作を無効化しフォーム送信ペイロードから除外する                                           |
+| `error`        | `error`        | `string`  | `""`           | いいえ   | バリデーションエラーメッセージ                                                             |
+| `haptic`       | `haptic`       | `string`  | `""`           | いいえ   | falseに設定すると触覚バイブレーションを無効化                                               |
 
 ## プログラム用api
 
@@ -43,6 +46,9 @@ combo.addOption('mktg', 'marketing');
 combo.removeOption('ops');
 combo.clearOptions();
 combo.value = 'eng';
+combo.error = 'invalid selection';
+combo.showError('invalid selection');
+combo.clearError();
 dCombobox.closeAll();
 ```
 
@@ -50,9 +56,10 @@ dCombobox.closeAll();
 
 | イベント | 詳細         | バブリング | 説明                                   |
 | :------- | :----------- | :--------- | :------------------------------------- |
-| `change` | 選択値文字列 | はい       | 選択肢が選択または追加されたときに送出 |
-| `open`   | なし         | はい       | ドロップダウンパネルが開いたときに送出 |
-| `close`  | なし         | はい       | ドロップダウンパネルが閉じたときに送出 |
+| `change` | 選択値文字列       | はい       | 選択肢が選択されたときまたは入力から追加されたときに送出 |
+| `add`    | オプションオブジェクト | はい     | `addOption()`や入力から新しい選択肢が追加されたときに送出 |
+| `open`   | なし               | はい       | ドロップダウンパネルが開いたときに送出         |
+| `close`  | なし               | はい       | ドロップダウンパネルが閉じたときに送出         |
 
 ## 動作仕様
 
@@ -61,3 +68,4 @@ dCombobox.closeAll();
 - スクロール中やリサイズ中もフローティング座標の配置を維持します。
 - 完全なキーボードナビゲーションを提供します（矢印キー、Home、End、Enter、Escape）。
 - 検索クエリに一致する項目がない場合に空状態インジケーターを表示します。
+- 選択肢が選択または追加されたときにエラー状態を自動解除します。

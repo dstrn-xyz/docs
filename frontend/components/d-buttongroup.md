@@ -33,7 +33,7 @@ container that fuses adjacent buttons, text addons, inputs, and popover or toolt
 | attribute     | property      | type      | default        | form | description                                                                   |
 | :------------ | :------------ | :-------- | :------------- | :--- | :---------------------------------------------------------------------------- |
 | `orientation` | `orientation` | `string`  | `"horizontal"` | no   | layout axis (`"horizontal"` or `"vertical"`)                                  |
-| `disabled`    | `disabled`    | `boolean` | `false`        | no   | disables all interactive controls inside the group without losing prior state |
+| `disabled`    | `disabled`    | `boolean` | `false`        | no   | disables interactive controls and form components inside the group (skipping non-editable `d-key`) without losing prior state |
 | `dividers`    | `dividers`    | `boolean` | `false`        | no   | adds hairline dividers automatically between adjacent solid buttons           |
 
 <a name="behavior-d-buttongroup"></a>
@@ -41,4 +41,5 @@ container that fuses adjacent buttons, text addons, inputs, and popover or toolt
 
 - collapses overlapping internal borders and rounds only outer corners using css logical radii for automatic RTL support.
 - supports nested `<d-buttongroup>` containers, automatically adding toolbar spacing between sibling groups instead of fusing them.
-- integrates seamlessly with `<d-popover>`, `<d-tooltip>`, `<d-text-input>`, `<d-combobox>`, `.d-btngroup-text` labels, and `.d-btngroup-sep` or `<hr>` dividers.
+- disables matching form and interactive controls inside the group when `disabled` is set (including `<d-tooltip>` triggers alongside controls, while skipping non-editable `<d-key>` and preserving prior disabled state).
+- integrates seamlessly with `<d-popover>`, `<d-tooltip>`, `<d-icon-button>` (preserving its `size` scaling and vertical centering), `<d-hold-button>`, `<d-text-input>`, `<d-combobox>`, `<d-datepicker>`, `<d-toggle>`, `<d-key editable>`, `.d-btngroup-text` labels, and `.d-btngroup-sep` or `<hr>` dividers.

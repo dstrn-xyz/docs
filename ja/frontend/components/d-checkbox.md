@@ -20,10 +20,11 @@
 | `checked`   | `checked`   | `boolean` | `false`      | はい     | フォーム送信時に反映されるチェック状態                             |
 | `text`      | `text`      | `string`  | `"checkbox"` | いいえ   | トグルの横に表示されるラベル文字列                                 |
 | `name`      | `name`      | `string`  | `""`         | いいえ   | フォーム送信時に使用される入力フィールド名                         |
-| `value`     | `value`     | `string`  | `"on"`       | いいえ   | チェック時に送信されるフォームペイロード値                         |
+| `value`     | `value`     | `string`  | `"on"`       | はい     | チェック時に送信されるフォームペイロード値                         |
 | `placement` | `placement` | `string`  | `"after"`    | いいえ   | ラベルに対するトグルの配置位置（`"after"`または`"before"`）        |
 | `disabled`  | `disabled`  | `boolean` | `false`      | いいえ   | 操作を無効化しフォーム送信ペイロードから除外する                   |
 | `haptic`    | `haptic`    | `string`  | `""`         | いいえ   | falseに設定すると触覚バイブレーションを無効化                     |
+| `error`     | `error`     | `string`  | `""`         | いいえ   | バリデーションエラーメッセージ                                     |
 
 ## プログラム用api
 
@@ -31,6 +32,9 @@
 const checkbox = select('d-checkbox');
 
 checkbox.checked = true;
+checkbox.error = 'acceptance required';
+checkbox.showError('acceptance required');
+checkbox.clearError();
 checkbox.text = 'allow telemetry';
 checkbox.placement = 'before';
 checkbox.disabled = false;
@@ -46,4 +50,4 @@ checkbox.value = 'accepted';
 
 ## 動作仕様
 
-- ユーザーによる切り替え時またはjavascriptによる変更時にチェック状態、ラベル文字列、フォーム送信値を自動的に同期します。
+- ユーザーによる切り替え時またはjavascriptによる変更時にチェック状態、ラベル文字列、フォーム送信値を自動的に同期し、ユーザー操作時にエラー状態を自動解除します。

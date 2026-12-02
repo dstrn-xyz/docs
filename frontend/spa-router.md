@@ -167,6 +167,8 @@ the available options are:
 - `transitions`: object containing transition hook functions
 - `addToHistory`: boolean, whether to push a new history entry (defaults to `true`)
 
+`dSPA` also exposes lower level router helpers used internally and for custom integrations: `dSPA.swap(doc, url, options)`, `dSPA.follow(element, event)`, `dSPA.executeScripts(container, url)`, `dSPA.cleanupDeep(node)`, `dSPA.createScope(name)`, `dSPA.getDefaultTargets()`, `dSPA.pushHistory(url)`, `dSPA.markSubmitSuccess()`, and optional error hook `dSPA.onServerError(html, url, options)`.
+
 <a name="swap-modes"></a>
 
 ## swap modes
@@ -243,7 +245,7 @@ four hooks are available. each receives two arguments: the dom element being swa
 - `afterSwap(rootNode, meta)`: fires once after the swap is complete and scripts have executed, receives the new root content element
 - `afterSwapTarget(newNode, meta)`: fires once per target selector after that specific target has been swapped
 
-if a hook returns a promise, the router directly awaits it before continuing the lifecycle. per navigation transitions passed to `dSPA.navigate()` override global `dSPA.transitions` for that navigation.
+if a hook returns a promise, the router directly awaits it before continuing the lifecycle. per navigation transitions passed to `dSPA.navigate()` override global `dSPA.transitions` for that navigation. when no explicit `target` or `targets` option is provided, pre fetch hooks resolve against candidate selectors present in the current document and, if the fetched response falls back to a different matching target (such as `body`), pre swap hooks and transition waits also run on that resolved fallback target before swapping.
 
 <a name="forms"></a>
 
@@ -282,7 +284,7 @@ you can define client side validation rules using the `rules` attribute. the syn
 
 the available client side rules are: `required`, `string`, `number`, `integer`, `boolean`, `array`, `email`, `min:value`, `max:value`, `in:a,b,c`, `not_in:a,b,c`, and `nullable`.
 
-when validation fails, the form adds an `error` class to the nearest `.input-wrapper` ancestor (or the input itself) and inserts an `error-message` element below it. the errors are cleared automatically on the next submission attempt.
+when validation fails, the form delegates field errors to `static form = true` custom components via `showError()` (marking and shaking all peers in a `<d-radiobutton>` group and rendering `.error-message` on the last peer), or adds an `error` class to the nearest `.input-wrapper` ancestor (or the input itself) and inserts an `error-message` element below native inputs. errors are cleared automatically on the next submission attempt.
 
 <a name="json-responses"></a>
 
@@ -298,7 +300,7 @@ if the response contains an `errors` object, the form displays each error messag
 
 ### html responses
 
-when the server responds with html, the form replaces the content of its target element with the response. the target defaults to `body` but can be overridden using the `target` attribute.
+when the server responds with html, the form replaces the content of its target element with the response. when no `target` attribute is set, it resolves across `dSPA.targets` (`#spa-container`, `main`, `body` by default) to the first matching selector in both pages (falling back to `body` when `dSPA.targets` is empty), and can be overridden with `target`.
 
 ```html
 <d-form action="/search" method="GET" target="#results">
@@ -338,7 +340,7 @@ the `force-reload` attribute tells the form to trigger a full page reload under 
 <d-form action="/save" method="POST" force-reload="error">
 ```
 
-the valid values are `true` (or empty string, which is equivalent), `all`, `success`, and `error`.
+the valid values are `true` (or empty string, which is equivalent), `all`, `success`, `error`, and `false`.
 
 <a name="controller-response-lifecycle"></a>
 
@@ -348,14 +350,14 @@ the following table details how `<d-form>` processes each server controller resp
 
 | controller return                  | status / type                             | default behavior (no force-reload)                                                                                                   | behavior with force-reload                                                                    |
 | :--------------------------------- | :---------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| `return json({ data })`            | `200` (`application/json`)                | parses payload, dispatches `d-success` and `d-response`, executes `callback` if defined, leaves form on page without reload          | reloads page if set to `force-reload`, `all`, or `success` (ignored on `error`)               |
+| `return json({ data })`            | `200` (`application/json`)                | parses payload, dispatches `d-success` and `d-response`, executes `callback` if defined, reenables form controls without reload          | reloads page if set to `force-reload`, `all`, or `success` (ignored on `error`)               |
 | `return json({ redirect })`        | `200` (`application/json`)                | navigates via `dSPA.navigate(redirect)` without reload (executes full page redirect if `force: true` or `X-Redirect-Force` is set)   | navigates via spa router (or hard redirect if `force: true`)                                  |
-| `return json().withErrors(errors)` | `422` (`application/json`)                | marks inputs with `.error`, injects `.error-message` below fields (or `.error-banner` at top), dispatches `d-error` and `d-response` | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
-| `validate()` failure               | `422` (`application/json`)                | renders field validation errors inline, dispatches `d-error` and `d-response`, keeps form state intact                               | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
+| `return json().withErrors(errors)` | `422` (`application/json`)                | delegates to `showError()` on custom form components or marks native inputs with `.error` and `.error-message` (or `.error-banner` at top), dispatches `d-error` and `d-response`, reenables form controls | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
+| `validate()` failure               | `422` (`application/json`)                | renders field validation errors inline, dispatches `d-error` and `d-response`, keeps form state intact, reenables form controls        | reloads page if set to `force-reload`, `all`, or `error` (retains inline errors on `success`) |
 | `return abort(status, message)`    | `4xx` or `5xx` (`application/json`)       | displays `.error-banner` at top of form, dispatches `d-error` and `d-response`, reenables form inputs                                | reloads page if set to `force-reload`, `all`, or `error` (displays banner on `success`)       |
-| `return render(view, data)`        | `200` (`text/html`)                       | swaps returned markup into target selector (default `body`), runs scripts, dispatches `d-success` (updates url if `navigate` is set) | reloads page if set to `force-reload`, `all`, or `success` (proceeds with swap on `error`)    |
-| unexpected server error            | `500` (`text/html` or `application/json`) | renders full 500 error page via `document.write` for html (displays error banner for json)                                           | displays 500 error page for html (reloads page for json if set to `all` or `error`)           |
-| unexpected 404 error               | `404` (`text/html` or `application/json`) | swaps target with 404 error template for html (displays error banner for json)                                                       | reloads page if set to `all` or `error` (preserves view on `success`)                         |
+| `return render(view, data)`        | `200` (`text/html`)                       | swaps returned markup into resolved target selector (explicit `target` attribute, or across `dSPA.targets`, `#spa-container`, `main`, `body`), runs scripts, dispatches `d-success` (updates url if `navigate` is set) | reloads page if set to `force-reload`, `all`, or `success` (proceeds with swap on `error`)    |
+| unexpected server error            | `500` (`text/html` or `application/json`) | invokes `dSPA.onServerError` if defined or renders full 500 error page via `document.write` for html (displays error banner for json) | displays 500 error page for html (reloads page for json if set to `all` or `error`)           |
+| unexpected 404 error               | `404` (`text/html` or `application/json`) | swaps target with returned html markup (or displays error banner for json), dispatches `d-error`                                    | reloads page if set to `all` or `error` (preserves view on `success`)                         |
 
 <a name="callbacks"></a>
 

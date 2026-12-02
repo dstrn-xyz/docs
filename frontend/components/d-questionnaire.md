@@ -28,6 +28,9 @@ interactive multi step questionnaire composing progress tracking, radio buttons,
 | `show-progress`  | `showProgress`  | `boolean` | `true`  | no   | displays the animated progress bar                            |
 | `show-shortcuts` | `showShortcuts` | `boolean` | `true`  | no   | displays numeric key badges on options                        |
 | `questions`      | `questions`     | `string`  | `""`    | no   | json string defining steps as an alternative to html children |
+| `disabled`       | `disabled`      | `boolean` | `false` | no   | disables navigation and inputs and omits the form payload     |
+| `error`          | `error`         | `string`  | `""`    | no   | validation error message                                      |
+| `haptic`         | `haptic`        | `string`  | `""`    | no   | disables tactile vibration when set to false                  |
 
 <a name="programmatic-api-d-questionnaire"></a>
 ## programmatic api
@@ -41,6 +44,10 @@ qn.prev();             // navigates to previous step
 qn.skip();             // skips current step if optional or skippable
 qn.goTo(1);            // jumps to specified step index
 qn.reset();            // clears answers and resets to step 0
+
+qn.error = 'please select an option';
+qn.showError('please select an option');
+qn.clearError();
 
 // answers access
 const ans = qn.answers;              // returns copy of collected answers
@@ -61,4 +68,4 @@ qn.setAnswer('role', 'dev');        // sets answer programmatically
 
 - supports keyboard navigation (numbers `1` through `9` select matching options, `Enter` continues, `Backspace` or `ArrowLeft` goes back).
 - validates required steps and triggers a shake animation when attempting to continue without answering.
-- serializes collected answers to json and integrates with standard `<form>` and `<d-form>` submissions.
+- serializes collected answers to json and integrates with standard `<form>` and `<d-form>` submissions, clearing active errors on answer updates, option clicks, or `reset()`.

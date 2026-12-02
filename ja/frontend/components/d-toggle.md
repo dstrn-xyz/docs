@@ -22,13 +22,14 @@
 | `value`           | `value`           | `number` | `0`                           | はい     | 現在選択されている項目の0始まりの整数インデックス |
 | `name`            | `name`            | `string` | `""`                          | いいえ   | フォームフィールド名                              |
 | `id`              | `id`              | `string` | `""`                          | いいえ   | コンポーネントID                                  |
-| `color`           | `color`           | `string` | `"var(--container-l)"`        | いいえ   | コンテナー背景カラー変数                          |
 | `activecolor`     | `activeColor`     | `string` | `"var(--accent)"`             | いいえ   | アクティブ項目のハイライト色                      |
 | `textcolor`       | `textColor`       | `string` | `""`                          | いいえ   | 非アクティブ項目のテキスト色（デフォルトは自動コントラスト） |
 | `textactivecolor` | `textActiveColor` | `string` | `""`                          | いいえ   | アクティブ項目のテキスト色（デフォルトは自動コントラスト） |
 | `bgcolor`         | `bgColor`         | `string` | `"var(--container-l)"`        | いいえ   | ベース背景色                                      |
-| `hovercolor`      | `hoverColor`      | `string` | `""`                          | いいえ   | ホバー背景色（デフォルトはテーマ適応）            |
-| `haptic`          | `haptic`          | `string` | `""`                          | いいえ   | falseに設定すると触覚バイブレーションを無効化     |
+| `hovercolor`      | `hoverColor`      | `string`  | `""`                          | いいえ   | ホバー背景色（デフォルトはテーマ適応）            |
+| `disabled`        | `disabled`        | `boolean` | `false`                       | いいえ   | 操作を無効化しフォーム送信ペイロードから除外する  |
+| `haptic`          | `haptic`          | `string`  | `""`                          | いいえ   | falseに設定すると触覚バイブレーションを無効化     |
+| `error`           | `error`           | `string` | `""`                          | いいえ   | バリデーションエラーメッセージ                    |
 
 ## プログラム用api
 
@@ -38,6 +39,9 @@ const toggle = select('d-toggle');
 console.log(toggle.selected);
 toggle.selected = 1;
 toggle.value = 0;
+toggle.error = 'invalid plan selection';
+toggle.showError('invalid plan selection');
+toggle.clearError();
 ```
 
 ## イベント
@@ -49,4 +53,4 @@ toggle.value = 0;
 ## 動作仕様
 
 - ホバーおよび選択のアニメーション遷移を伴うインタラクティブなセグメント選択肢をレンダリングします。
-- `default`属性または数値による初期選択をサポートします。
+- `default`属性または数値による初期選択をサポートし、クリック時にエラー状態を自動解除します。

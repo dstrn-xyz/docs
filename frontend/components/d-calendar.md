@@ -68,4 +68,4 @@ cal.selectedDates; // array of Date objects in multiple mode
 - in range mode, dragging or clicking start and end points renders a continuous highlight track spanning start, middle, and end days.
 - weekday headers are rendered as localized compact 2 letter labels.
 - full keyboard navigation (`ArrowLeft` / `ArrowRight` by 1 day, `ArrowUp` / `ArrowDown` by 1 week, `PageUp` / `PageDown` by month, `Enter` / `Space` to select).
-- automatically bounds selectable dates within `min` and `max` limits.
+- automatically bounds selectable dates within `min` and `max` limits, and disables alongside parent `d-form` or `d-buttongroup` disabled states.

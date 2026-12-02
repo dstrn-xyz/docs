@@ -20,10 +20,11 @@ form associated checkbox switch with synchronized label and native form submissi
 | `checked`   | `checked`   | `boolean` | `false`      | yes  | checked state reflected in form submission                      |
 | `text`      | `text`      | `string`  | `"checkbox"` | no   | label text displayed beside the toggle                          |
 | `name`      | `name`      | `string`  | `""`         | no   | input field name used during form submission                    |
-| `value`     | `value`     | `string`  | `"on"`       | no   | form submission payload sent when checked                       |
+| `value`     | `value`     | `string`  | `"on"`       | yes  | form submission payload sent when checked                       |
 | `placement` | `placement` | `string`  | `"after"`    | no   | toggle position relative to the label (`"after"` or `"before"`) |
 | `disabled`  | `disabled`  | `boolean` | `false`      | no   | disables interaction and omits the field from form payloads     |
 | `haptic`    | `haptic`    | `string`  | `""`         | no   | disables tactile vibration when set to false                    |
+| `error`     | `error`     | `string`  | `""`         | no   | validation error message                                        |
 
 ## programmatic api
 
@@ -32,6 +33,10 @@ const checkbox = select('d-checkbox');
 
 // get or set checked state
 checkbox.checked = true;
+
+checkbox.error = 'acceptance required';
+checkbox.showError('acceptance required');
+checkbox.clearError();
 
 // update label text and placement
 checkbox.text = 'allow telemetry';
@@ -51,4 +56,4 @@ checkbox.value = 'accepted';
 
 ## behavior
 
-- automatically synchronizes checked state, label text, and form submission values when toggled by the user or modified via javascript.
+- automatically synchronizes checked state, label text, and form submission values when toggled by the user or modified via javascript, clearing active errors on user toggle.

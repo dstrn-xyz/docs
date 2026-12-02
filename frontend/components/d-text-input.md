@@ -23,13 +23,13 @@ enhanced input field with icon prefixes, keyboard shortcut binding, number stepp
 | :------------- | :------------- | :-------- | :------- | :--- | :---------------------------------------------------------- |
 | `placeholder`  | `placeholder`  | `string`  | `""`     | no   | placeholder text                                            |
 | `icon`         | `icon`         | `string`  | `""`     | no   | icon class name                                             |
-| `type`         | `type`         | `string`  | `"text"` | no   | input type (`"text"`, `"password"`, `"search"`, `"number"`) |
+| `type`         | `type`         | `string`  | `"text"` | no   | input type (`"text"`, `"email"`, `"password"`, `"number"`, `"search"`, `"tel"`, `"url"`) |
 | `autocomplete` | `autocomplete` | `boolean` | `false`  | no   | browser autocomplete flag                                   |
 | `value`        | `value`        | `string`  | `""`     | yes  | current input string value                                  |
 | `name`         | `name`         | `string`  | `""`     | no   | form field name                                             |
 | `id`           | `id`           | `string`  | `""`     | no   | component id                                                |
 | `shortcut`     | `shortcut`     | `string`  | `""`     | no   | global keyboard shortcut (e.g. `"cmd+k"`, `"ctrl+f"`)       |
-| `disabled`     | `disabled`     | `boolean` | `false`  | no   | disables input                                              |
+| `disabled`     | `disabled`     | `boolean` | `false`  | no   | disables input and omits the field from form payloads       |
 | `readonly`     | `readonly`     | `boolean` | `false`  | no   | sets input to read only mode                                |
 | `min`          | `min`          | `string`  | `""`     | no   | minimum number value                                        |
 | `max`          | `max`          | `string`  | `""`     | no   | maximum number value                                        |
@@ -65,3 +65,4 @@ input.blur();
 
 - supports global keyboard shortcuts (e.g. `cmd+k`) that focus the field automatically across operating systems.
 - displays increment and decrement stepper controls when configured with `type="number"`.
+- automatically clears active errors on user input or stepper actions.

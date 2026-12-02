@@ -32,6 +32,8 @@ components are split into focused individual documentation files with anatomy, l
 - [`d-image-input`](./components/d-image-input.md): image upload field with preview and aspect ratio constraints.
 - [`d-slider`](./components/d-slider.md): numeric range slider with tooltip bubble and step snapping.
 - [`d-otp`](./components/d-otp.md): one-time verification code input with auto-advance and clipboard paste.
+- [`d-key`](./components/d-key.md): keyboard shortcut badge and editable shortcut recorder input.
+- [`d-questionnaire`](./components/d-questionnaire.md): multi-step interactive wizard with form validation.
 - [`d-form`](./components/d-form.md): reactive ajax form wrapper with automatic error handling and loading state.
 
 ### overlays and feedback
@@ -49,7 +51,6 @@ components are split into focused individual documentation files with anatomy, l
 - [`d-skeleton`](./components/d-skeleton.md): content loading placeholder shapes with customizable dimensions.
 - [`d-progress`](./components/d-progress.md): determinate and indeterminate progress bars with value labels.
 - [`d-virtual-list`](./components/d-virtual-list.md): high performance virtualized scroller for large datasets.
-- [`d-key`](./components/d-key.md): keyboard shortcut badge with platform specific symbol conversion.
 - [`d-loader`](./components/d-loader.md): spinner and pulse animation loader for asynchronous states.
 
 ### actions and controls
@@ -58,7 +59,6 @@ components are split into focused individual documentation files with anatomy, l
 - [`d-hold-button`](./components/d-hold-button.md): long press confirmation button with animated fill ring.
 - [`d-icon-button`](./components/d-icon-button.md): accessible square button optimized for icon fonts.
 - [`d-morph`](./components/d-morph.md): animated shape and layout transition container.
-- [`d-questionnaire`](./components/d-questionnaire.md): multi-step interactive wizard with form validation.
 
 ## overriding built in components
 
@@ -161,7 +161,7 @@ register components using `dComponent.define(Class)`:
 dComponent.define(dCounter);
 ```
 
-- automatically defines getter and setter properties on the prototype with type coercion (`number`, `boolean`, `string`, `object`, `array`).
+- automatically defines getter and setter properties on the prototype with type coercion (`number`, `boolean`, `string`, `object`, `array`) and optional prop config hooks (`syncAttr`, `omitEmpty`, `formOmitEmpty`, `skipRender`, `normalize`, `onSet`; attribute reflection is opt-in via `syncAttr: true` while declared `id` delegates to `Element.prototype.id` and declared `name` props default to `syncAttr: true`, post-mount `syncAttr: true` writes reflect synchronously on assignment, defining `onSet(newVal, oldVal)` handles post-mount updates for that prop instead of `onPropChanged(name, oldVal, newVal)`, while `error.onSet` runs after the built-in error handler on initial mount when non-empty, on updates, and on repeated `showError()` calls, and `error.onClear` runs on `clearError()` when error state is present).
 - binds observed attributes to property setters.
 - registers with `customElements.define` using `Class.tag`.
 
@@ -183,7 +183,7 @@ dComponent.define(dCounter);
 | `destroy()`                     | on disconnection     | teardown hook called when element is removed from dom |
 
 > [!NOTE]
-> `mount()` initialization is batched via `requestAnimationFrame` upon initial dom connection. this guarantees that all child nodes parsed in the light dom are present and available before `mount()` executes. when programmatically creating child custom elements or when synchronous initialization is required immediately after instantiation, call `element.mountSync()` or `dComponent.mountSync(element)`. for template components, template markup is preparsed on definition and stamped via cached `cloneNode(true)`. subsequent property and state updates are batched into a static 3 phase microtask flush.
+> `mount()` initialization is batched via `requestAnimationFrame` upon initial dom connection. this guarantees that all child nodes parsed in the light dom are present and available before `mount()` executes. when programmatically creating child custom elements or when synchronous initialization is required immediately after instantiation, call `element.mountSync()` or `dComponent.mountSync(element)`. for template components, `template()` html strings are parsed into cached fragments on mount via `dComponent.fragment()`. subsequent property and state updates are batched into a static 3 phase microtask flush.
 
 <a name="fragment-caching-and-batch-mounting"></a>
 
@@ -217,7 +217,7 @@ this.setChildren('<div class="card"><span class="title"></span></div>');
 
 property modifications and state mutations are automatically coalesced across all active components into a static 3 phase microtask flush:
 
-1. **phase 1 (attribute sync):** synchronizes observed html attributes for changed properties.
+1. **phase 1 (attribute sync):** flushes deferred pre upgrade attribute sync writes for props with `syncAttr: true` (post mount `syncAttr: true` writes reflect synchronously on assignment).
 2. **phase 2 (rendering):** clears transient render listeners and executes `render()` once per updated component.
 3. **phase 3 (effects & form sync):** reevaluates reactive effects, invalidates refs caches, synchronizes form internals, and dispatches an aggregated debugbar event.
 
@@ -325,15 +325,16 @@ console.log(this.form);
 
 supports single values, file instances (`File`), file arrays (`File[]`), and multiple form properties automatically.
 
-to implement custom form submission behavior (such as omitting unchecked checkbox or radio values, or clearing values when disabled), override `syncForm()`:
+components with `static form = true` also automatically receive `disabled`, `error`, and `haptic` properties/attributes (with default `syncForm()` omitting values when `disabled` is true) along with `showError(message, triggerHaptic = true)` and `clearError()` methods that apply `.error`, `.invalid`, and `.shaking` host classes, manage the `.error-message` child element, and trigger error haptics when enabled (`onPropChanged` is not invoked for `error` changes, custom `error.onSet` hooks run after the built-in handler on initial mount when non-empty, on updates, and on repeated `showError()` calls, and custom `error.onClear` hooks run on `clearError()` when error state is active). all `dComponent` classes also provide `shake()`, `resolveLocale()`, and the `isMounted` getter (plus `dComponent.instances`, `dComponent.isMac`, `dComponent.escapeSelector(value)`, `dComponent.triggerHaptic(type, target = null)`, `dComponent.isFileValue(value)`, `dComponent.isSafeHref(href)`, and `dComponent.sanitizeLinks(root)`), and `setChildren()` automatically preserves `dComponent`-managed `.error-message` elements across re-renders (unlike raw `replaceChildren()`). set `static groupError = true` on radio-like components sharing a `name` so `<d-form>` marks and shakes all peers and places `.error-message` on the last peer, and set `static interactive = true` on non-form interactive controls (like `<d-hold-button>`, `<d-icon-button>`, `<d-calendar>`, `<d-menubar>`, and `<d-navmenu>`) to wire `disabled` and `haptic` and let `<d-form>` disable the host directly during submission without reaching inside composite controls. optionally define `static canDisable(el)` on a control class to gate programmatic disabling dynamically (for example `<d-key>` only disables when `editable`), and reuse `dComponent.hasErrorState(el)`, `dComponent.walkFormControls(scope, callback, extraTags)`, `dComponent.setControlDisabled(el, disabled)`, and `dComponent.canDisableControl(el)` in custom container components.
+
+to implement custom form submission behavior (such as omitting unchecked checkbox or radio values, or clearing values when disabled), override `syncForm()` and call `this.setFormValue(value)`:
 
 ```javascript
 syncForm() {
-  if (!this._internals) return;
   if (this.checked && !this.disabled) {
-    this._internals.setFormValue(this.value || 'on');
+    this.setFormValue(this.value || 'on');
   } else {
-    this._internals.setFormValue(null);
+    this.setFormValue(null);
   }
 }
 ```

@@ -29,10 +29,13 @@ searchable, extensible select combobox with automatic floating placement, keyboa
 | `allow-search` | `allowSearch`  | `boolean` | `false`        | no   | enables real time search filtering input                                            |
 | `allow-input`  | `allowInput`   | `boolean` | `false`        | no   | allows adding custom options via input and plus button                              |
 | `horizontal`   | `isHorizontal` | `boolean` | `false`        | no   | switches option layout from vertical list to horizontal chips                       |
-| `empty-text`   | `emptyText`    | `string`  | `"no results"` | no   | custom empty state message displayed when no options match                          |
+| `empty-text`   | `emptyText`    | `string`  | `null`         | no   | custom empty state message displayed when no options match (defaults to localized `"no results"`) |
 | `name`         | `name`         | `string`  | `""`           | no   | form field name                                                                     |
 | `id`           | `id`           | `string`  | `""`           | no   | component id                                                                        |
-| `options`      | `options`      | `array`   | `[]`           | no   | array of `{value, text, content, html}` objects (set `html: true` for rich content) |
+| `options`      | `options`      | `array`   | `[]`           | no   | array of strings or `{value, text, content, nodes, html}` objects (set `html: true` for rich content) |
+| `disabled`     | `disabled`     | `boolean` | `false`        | no   | disables selection and omits the field from form payloads                           |
+| `error`        | `error`        | `string`  | `""`           | no   | validation error message                                                            |
+| `haptic`       | `haptic`       | `string`  | `""`           | no   | disables tactile vibration when set to false                                        |
 
 ## programmatic api
 
@@ -51,6 +54,10 @@ combo.clearOptions();
 // set selected value programmatically
 combo.value = 'eng';
 
+combo.error = 'invalid selection';
+combo.showError('invalid selection');
+combo.clearError();
+
 // close all open comboboxes across document
 dCombobox.closeAll();
 ```
@@ -59,7 +66,8 @@ dCombobox.closeAll();
 
 | event    | detail                | bubbles | description                                    |
 | :------- | :-------------------- | :------ | :--------------------------------------------- |
-| `change` | selected value string | yes     | dispatched when an option is selected or added |
+| `change` | selected value string | yes     | dispatched when an option is selected or added via input |
+| `add`    | option object         | yes     | dispatched when a new option is added via `addOption()` or input |
 | `open`   | none                  | yes     | dispatched when the dropdown panel opens       |
 | `close`  | none                  | yes     | dispatched when the dropdown panel closes      |
 
@@ -70,3 +78,4 @@ dCombobox.closeAll();
 - keeps floating coordinates aligned during scrolling and resizing.
 - provides full keyboard navigation (arrow keys, home, end, enter, escape).
 - displays an empty state indicator when search queries return no matches.
+- clears active errors when an option is selected or added.

@@ -475,10 +475,10 @@ window.haptic('error', inputElement);
 
 同梱されているフレームワークコンポーネントはモバイルデバイス上で自動的にハプティクスをトリガーします:
 
-- `d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`: `selection`
+- `d-toggle`, `d-checkbox`, `d-radiobutton`, `d-slider`, `d-dropdown`, `d-calendar`, `d-context-menu`, `d-icon-button`: `selection`
 - `d-hold-button`: 完了時に`impact`
-- `d-otp`: 入力時および完了時に`selection`、`showError()`呼び出し時に`error`
-- `d-text-input`, `d-form`: バリデーションエラー時に`error`
+- `d-otp`: 入力時および完了時に`selection`
+- `d-form`およびすべての`static form = true`コンポーネント（`d-text-input`、`d-otp`、`d-combobox`、`d-datepicker`、`d-color-picker`、`d-file-input`、`d-image-input`、`d-checkbox`、`d-radiobutton`、`d-slider`、`d-toggle`、`d-key`、`d-questionnaire`）: バリデーションエラー時、`showError()`呼び出し時、またはマウント後の`error`プロパティ・`error`属性更新時に`error`（マウント時の初期`error`属性では発火しません）
 
 個別コンポーネントまたはフォーム全体でハプティクスを無効にするには`haptic="false"`を付与します:
 
