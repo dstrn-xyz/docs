@@ -369,15 +369,15 @@ url('/posts/:slug/comments/:commentId', { slug: 'hello-world', commentId: 7 });
 
 ## localization and ruby helpers
 
-**`t(req, key, params?, fallback?)`**
+**`t(key, params?, fallback?)`**
 
-retrieves a localized string for the specified key from the `lang/{locale}/` json files. supports `:name` variable substitution and inline `漢字[かんじ]` furigana parsing.
+retrieves a localized string for the specified key from the `lang/{locale}/` json files, resolving the current request automatically from request context (mirroring `@t()` in views). supports `:name` variable substitution and inline `漢字[かんじ]` furigana parsing.
 
 ```javascript
-await t(req, 'messages.greeting', { name: '太郎' });
+await t('messages.greeting', { name: '太郎' });
 // "こんにちは、太郎さん！"
 
-await t(req, 'messages.welcome', { name: '山田' });
+await t('messages.welcome', { name: '山田' });
 // "<ruby>東京<rt>とうきょう</rt></ruby>へようこそ、山田さん！"
 ```
 
@@ -575,17 +575,13 @@ fields with `null` or `undefined` values are omitted from the result.
 
 ## translation
 
-**`t(key, fallback)` or `t(req, key, fallback)`**
+**`t(key, params?, fallback?)`**
 
-retrieves a translated string for the current locale. the request object is optional and auto resolves from the request context. see the [localization](../other/localization.md) documentation for full details.
+retrieves a translated string for the current locale from the active request context. see the [localization](../other/localization.md) documentation for full details.
 
 ```javascript
-// auto resolves request from context
 const welcome = await t('common.welcome');
 const missing = await t('common.unknown', 'fallback text');
-
-// or pass request explicitly
-const explicit = await t(req, 'common.welcome');
 ```
 
 <a name="facades"></a>

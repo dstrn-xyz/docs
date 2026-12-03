@@ -102,7 +102,7 @@ lang/
 ```
 
 ```javascript
-await t(req, 'common.buttons.save');
+await t('common.buttons.save');
 // "save changes"
 ```
 
@@ -114,15 +114,11 @@ await t(req, 'common.buttons.save');
 
 ### tヘルパー
 
-`t()`関数は翻訳を取得する主要な方法です。グローバルに利用可能です。ドット記法のキーで直接呼び出すかリクエストオブジェクトを明示的に渡すことができます。リクエストオブジェクトを省略した場合`t()`は非同期リクエストコンテキストから現在のリクエストを自動的に解決します。
+`t()`関数は翻訳を取得する主要な方法です。グローバルに利用可能で非同期リクエストコンテキストから現在のリクエストを自動的に解決するためビュー内の`@t()`と同じ引数で使用できます。
 
 ```javascript
-// auto resolves request from context
 const welcome = await t('common.welcome');
 const missing = await t('common.nonexistent', 'default text');
-
-// or pass request explicitly
-const welcomeExplicit = await t(req, 'common.welcome');
 ```
 
 キーの最初のセグメントはファイル名（`.json`拡張子なし）であり残りのセグメントはjsonオブジェクト内のパスを形成します。
@@ -156,10 +152,10 @@ const welcomeExplicit = await t(req, 'common.welcome');
 > 翻訳キーが存在せずフォールバック文字列も指定されていない場合`t()`は空のテキストではなく生のキーパスを返します。
 
 ```javascript
-await t(req, 'common.missing_key');
+await t('common.missing_key');
 // returns "common.missing_key"
 
-await t(req, 'common.missing_key', 'fallback text');
+await t('common.missing_key', 'fallback text');
 // returns "fallback text"
 ```
 
@@ -169,7 +165,7 @@ await t(req, 'common.missing_key', 'fallback text');
 
 ### 変数補間
 
-翻訳はフレームワークのルートパラメータ規約に一致する`:name`構文を使用した動的パラメータプレースホルダーをサポートします。オブジェクトを`t()`の第3引数または`@t()`の第2引数として渡します。
+翻訳はフレームワークのルートパラメータ規約に一致する`:name`構文を使用した動的パラメータプレースホルダーをサポートします。オブジェクトを`t()`または`@t()`の第2引数として渡します。
 
 ```json
 {
@@ -179,10 +175,10 @@ await t(req, 'common.missing_key', 'fallback text');
 ```
 
 ```javascript
-await t(req, 'messages.greeting', { name: '太郎' });
+await t('messages.greeting', { name: '太郎' });
 // "こんにちは、太郎さん！"
 
-await t(req, 'messages.items', { name: '山田', count: 5 });
+await t('messages.items', { name: '山田', count: 5 });
 // "山田様は5個のアイテムを持っています。"
 ```
 
@@ -205,7 +201,7 @@ dframeworkは日本語のルビ（ふりがな）注釈の組み込みサポー�
 ```
 
 ```javascript
-await t(req, 'messages.welcome', { name: '花子' });
+await t('messages.welcome', { name: '花子' });
 // "<ruby>東京<rt>とうきょう</rt></ruby>へようこそ、花子さん！"
 ```
 

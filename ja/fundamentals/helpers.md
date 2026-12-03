@@ -369,15 +369,15 @@ url('/posts/:slug/comments/:commentId', { slug: 'hello-world', commentId: 7 });
 
 ## ローカリゼーションとルビヘルパー
 
-**`t(req, key, params?, fallback?)`**
+**`t(key, params?, fallback?)`**
 
-`lang/{locale}/`のjsonファイルから指定されたキーのローカライズ文字列を取得します。`:name`変数置換およびインラインの`漢字[かんじ]`ふりがな解析をサポートします。
+`lang/{locale}/`のjsonファイルから指定されたキーのローカライズ文字列を取得します。現在のリクエストはリクエストコンテキストから自動的に解決されます（ビューの`@t()`と同じ使い方です）。`:name`変数置換およびインラインの`漢字[かんじ]`ふりがな解析をサポートします。
 
 ```javascript
-await t(req, 'messages.greeting', { name: '太郎' });
+await t('messages.greeting', { name: '太郎' });
 // "こんにちは、太郎さん！"
 
-await t(req, 'messages.welcome', { name: '山田' });
+await t('messages.welcome', { name: '山田' });
 // "<ruby>東京<rt>とうきょう</rt></ruby>へようこそ、山田さん！"
 ```
 
@@ -575,17 +575,13 @@ const cleaned = sanitizeBody(req.body, [
 
 ## 翻訳
 
-**`t(key, fallback)` または `t(req, key, fallback)`**
+**`t(key, params?, fallback?)`**
 
-現在のロケールの翻訳文字列を取得します。リクエストオブジェクトは任意であり、リクエストコンテキストから自動解決されます。詳細については[ローカリゼーション](../other/localization.md)のドキュメントを参照してください。
+現在のリクエストコンテキストから現在のロケールの翻訳文字列を取得します。詳細については[ローカリゼーション](../other/localization.md)のドキュメントを参照してください。
 
 ```javascript
-// auto resolves request from context
 const welcome = await t('common.welcome');
 const missing = await t('common.unknown', 'fallback text');
-
-// or pass request explicitly
-const explicit = await t(req, 'common.welcome');
 ```
 
 <a name="ファサード"></a>
