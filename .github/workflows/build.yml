@@ -1,0 +1,16 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    environment: build
+
+    steps:
+      - name: build
+        run: |
+          curl -fsS -X POST "${{ secrets.BUILD_HOOK }}"
